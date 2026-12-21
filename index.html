@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Batch Rename Foto</title>
+  <title>Batch Rename & PNG to JPG</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; background: #111318; color: #eef1f5; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-    input, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #2b3140; background: #1b202b; color: #fff; }
-    input { flex: 1; min-width: 240px; }
+    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 32px auto; padding: 0 16px; background: #111318; color: #eef1f5; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: flex-end; }
+    .field { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; }
+    label { font-size: 12px; color: #9aa4b8; }
+    input, select, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #2b3140; background: #1b202b; color: #fff; }
+    .check { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; border: 1px solid #2b3140; background: #1b202b; font-size: 14px; }
+    .check input { width: auto; padding: 0; }
     button { cursor: pointer; font-weight: 600; }
     button.primary { background: #3b82f6; border-color: #3b82f6; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
@@ -17,38 +20,69 @@
   </style>
 </head>
 <body>
-  <h2>Batch Rename Foto</h2>
-  <p class="muted">Format output: <code>Base - 01.jpg</code> (mengikuti ekstensi asli file).</p>
+  <h2>Batch Rename &amp; PNG → JPG</h2>
+  <p class="muted">Format default: <code>Base 01.jpg</code> (bisa pakai pemisah <code> - </code> sebelum nomor).</p>
 
   <div class="row">
-    <input id="baseName" type="text" value="Juriyeah - Tsaritsa" placeholder="Contoh: Juriyeah - Tsaritsa" />
-    <input id="startNum" type="number" value="1" min="0" style="max-width: 90px;" />
-    <input id="padLen" type="number" value="2" min="1" max="4" style="max-width: 90px;" />
+    <div class="field" style="flex: 2; min-width: 220px;">
+      <label for="baseName">Base Name</label>
+      <input id="baseName" type="text" value="Juriyeah - Tsaritsa" placeholder="Contoh: Juriyeah - Tsaritsa" />
+    </div>
+    <div class="field" style="max-width: 110px;">
+      <label for="startNum">Mulai Dari</label>
+      <input id="startNum" type="number" value="1" min="0" />
+    </div>
+    <div class="field" style="max-width: 110px;">
+      <label for="padLen">Jumlah Digit</label>
+      <input id="padLen" type="number" value="2" min="1" max="4" />
+    </div>
+    <div class="field" style="max-width: 140px;">
+      <label for="sepStyle">Pemisah Nomor</label>
+      <select id="sepStyle">
+        <option value=" ">Spasi (01)</option>
+        <option value=" - ">Strip ( - 01)</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row">
+    <label class="check">
+      <input id="pngToJpg" type="checkbox" checked />
+      <span>Konversi PNG ke JPG</span>
+    </label>
+    <div class="field" style="max-width: 160px;">
+      <label for="jpgQuality">Kualitas JPG (<span id="qVal">0.90</span>)</label>
+      <input id="jpgQuality" type="range" min="0.5" max="1" step="0.02" value="0.90" />
+    </div>
   </div>
 
   <div class="row">
     <button id="pickFolder" class="primary">Pilih Folder (Rename Langsung)</button>
     <button id="pickFiles">Pilih File (Fallback)</button>
-    <button id="runRename">Eksekusi Rename</button>
+    <button id="runRename">Eksekusi Rename &amp; Proses</button>
   </div>
 
   <div id="status" class="muted">Belum ada file dipilih.</div>
 
   <table>
     <thead>
-      <tr><th>#</th><th>Nama Lama</th><th>Nama Baru</th></tr>
+      <tr><th>#</th><th>Nama Lama</th><th>Nama Baru</th><th>Aksi</th></tr>
     </thead>
     <tbody id="preview"></tbody>
   </table>
 
   <script>
-    let mode = null; // 'folder' | 'files'
+    let mode = null;
     let dirHandle = null;
-    let items = []; // { name, ext, handle?, file? }
+    let items = [];
 
     const baseInput = document.getElementById('baseName');
     const startInput = document.getElementById('startNum');
     const padInput = document.getElementById('padLen');
+    const sepSelect = document.getElementById('sepStyle');
+    const pngToJpgInput = document.getElementById('pngToJpg');
+    const qualityInput = document.getElementById('jpgQuality');
+    const qValEl = document.getElementById('qVal');
     const previewEl = document.getElementById('preview');
     const statusEl = document.getElementById('status');
 
@@ -60,23 +94,51 @@
       return { stem: filename.slice(0, idx), ext: filename.slice(idx).toLowerCase() };
     }
 
-    function buildNewName(index) {
+    function getTargetExt(ext) {
+      if (pngToJpgInput.checked && ext === '.png') return '.jpg';
+      return ext || '.jpg';
+    }
+
+    function buildNewName(index, ext) {
       const base = baseInput.value.trim() || 'Foto';
-      const start = parseInt(startInput.value, 10) || 1;
-      const pad = parseInt(padInput.value, 10) || 2;
+      const start = Math.max(0, parseInt(startInput.value, 10) || 0);
+      const pad = Math.min(4, Math.max(1, parseInt(padInput.value, 10) || 2));
+      const sep = sepSelect.value;
       const num = String(start + index).padStart(pad, '0');
-      return `${base} ${num}`;
+      return `${base}${sep}${num}${getTargetExt(ext)}`;
     }
 
     function renderPreview() {
+      qValEl.textContent = Number(qualityInput.value).toFixed(2);
       previewEl.innerHTML = '';
       items.forEach((it, i) => {
-        const nextName = `${buildNewName(i)}${it.ext}`;
+        const nextName = buildNewName(i, it.ext);
+        const aksi = (pngToJpgInput.checked && it.ext === '.png') ? 'PNG → JPG' : 'Rename';
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${i + 1}</td><td>${it.name}</td><td>${nextName}</td>`;
+        tr.innerHTML = `<td>${i + 1}</td><td>${it.name}</td><td>${nextName}</td><td>${aksi}</td>`;
         previewEl.appendChild(tr);
       });
       statusEl.textContent = `${items.length} file siap diproses (${mode || 'belum ada mode'}).`;
+    }
+
+    async function convertPngBlobToJpg(blob, quality) {
+      const bitmap = await createImageBitmap(blob);
+      const canvas = document.createElement('canvas');
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0);
+      bitmap.close();
+
+      return await new Promise((resolve, reject) => {
+        canvas.toBlob(
+          (out) => out ? resolve(out) : reject(new Error('Gagal encode JPG')),
+          'image/jpeg',
+          quality
+        );
+      });
     }
 
     document.getElementById('pickFolder').addEventListener('click', async () => {
@@ -110,42 +172,57 @@
     });
     document.getElementById('pickFiles').addEventListener('click', () => fileInput.click());
 
-    [baseInput, startInput, padInput].forEach(el => el.addEventListener('input', renderPreview));
+    [baseInput, startInput, padInput, sepSelect, pngToJpgInput, qualityInput].forEach(el => {
+      el.addEventListener('input', renderPreview);
+      el.addEventListener('change', renderPreview);
+    });
 
     document.getElementById('runRename').addEventListener('click', async () => {
       if (!items.length) return alert('Pilih folder atau file dulu.');
+      const quality = parseFloat(qualityInput.value) || 0.9;
 
       if (mode === 'folder') {
         let ok = 0;
         for (let i = 0; i < items.length; i++) {
           const it = items[i];
-          const targetName = `${buildNewName(i)}${it.ext}`;
-          if (it.name === targetName) continue;
-          const file = await it.handle.getFile();
-          const buf = await file.arrayBuffer();
+          const targetName = buildNewName(i, it.ext);
+          const shouldConvert = pngToJpgInput.checked && it.ext === '.png';
+          if (it.name === targetName && !shouldConvert) continue;
+
+          const srcFile = await it.handle.getFile();
+          const outBlob = shouldConvert ? await convertPngBlobToJpg(srcFile, quality) : srcFile;
+
           const newHandle = await dirHandle.getFileHandle(targetName, { create: true });
           const writable = await newHandle.createWritable();
-          await writable.write(buf);
+          await writable.write(outBlob);
           await writable.close();
-          await dirHandle.removeEntry(it.name);
+
+          if (it.name !== targetName) {
+            await dirHandle.removeEntry(it.name);
+          }
+
           it.name = targetName;
+          it.ext = splitExt(targetName).ext;
           ok++;
         }
         renderPreview();
-        statusEl.textContent = `Selesai! ${ok} file berhasil di-rename langsung di folder.`;
+        statusEl.textContent = `Selesai! ${ok} file berhasil diproses langsung di folder.`;
       } else {
         for (let i = 0; i < items.length; i++) {
           const it = items[i];
-          const targetName = `${buildNewName(i)}${it.ext}`;
-          const url = URL.createObjectURL(it.file);
+          const targetName = buildNewName(i, it.ext);
+          const shouldConvert = pngToJpgInput.checked && it.ext === '.png';
+          const outBlob = shouldConvert ? await convertPngBlobToJpg(it.file, quality) : it.file;
+
+          const url = URL.createObjectURL(outBlob);
           const a = document.createElement('a');
           a.href = url;
           a.download = targetName;
           a.click();
           URL.revokeObjectURL(url);
-          await new Promise(r => setTimeout(r, 120));
+          await new Promise(r => setTimeout(r, 140));
         }
-        statusEl.textContent = `Selesai memicu download ${items.length} file dengan nama baru.`;
+        statusEl.textContent = `Selesai memicu download ${items.length} file.`;
       }
     });
   </script>
