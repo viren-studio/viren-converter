@@ -14,20 +14,20 @@
     .check input { width: auto; padding: 0; }
     button { cursor: pointer; font-weight: 600; }
     button.primary { background: #3b82f6; border-color: #3b82f6; }
-    button.ghost { padding: 6px 10px; font-size: 12px; }
     table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
     th, td { text-align: left; padding: 8px; border-bottom: 1px solid #242a37; }
     .muted { color: #9aa4b8; font-size: 13px; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 </head>
 <body>
   <h2>Batch Rename &amp; PNG → JPG</h2>
-  <p class="muted">Contoh: <code>asa1 - Kafka 01.jpg</code> (set <strong>Jumlah Digit</strong> ke <code>2</code> untuk <code>01–10</code>).</p>
+  <p class="muted">Mode HP/fallback otomatis pakai <strong>ZIP</strong> biar nggak diblokir multiple download.</p>
 
   <div class="row">
     <div class="field" style="flex: 2; min-width: 220px;">
       <label for="baseName">Base Name</label>
-      <input id="baseName" type="text" value="asa1 - Kafka" placeholder="Contoh: Juriyeah - Tsaritsa" />
+      <input id="baseName" type="text" value="Juriyeah - Tsaritsa" placeholder="Contoh: Juriyeah - Tsaritsa" />
     </div>
     <div class="field" style="max-width: 110px;">
       <label for="startNum">Mulai Dari</label>
@@ -57,8 +57,8 @@
       <span>Konversi PNG ke JPG</span>
     </label>
     <div class="field" style="max-width: 180px;">
-      <label for="jpgQuality">Kualitas JPG (<span id="qVal">0.90</span>)</label>
-      <input id="jpgQuality" type="range" min="0.5" max="1" step="0.02" value="0.90" />
+      <label for="jpgQuality">Kualitas JPG (<span id="qVal">0.85</span>)</label>
+      <input id="jpgQuality" type="range" min="0.5" max="1" step="0.02" value="0.85" />
     </div>
   </div>
 
@@ -185,7 +185,7 @@
 
     document.getElementById('runRename').addEventListener('click', async () => {
       if (!items.length) return alert('Pilih folder atau file dulu.');
-      const quality = parseFloat(qualityInput.value) || 0.9;
+      const quality = parseFloat(qualityInput.value) || 0.85;
 
       if (mode === 'folder') {
         let ok = 0;
@@ -214,21 +214,30 @@
         renderPreview();
         statusEl.textContent = `Selesai! ${ok} file berhasil diproses langsung di folder.`;
       } else {
+        statusEl.textContent = 'Menyiapkan ZIP...';
+        const zip = new JSZip();
+        const folderName = (baseInput.value.trim() || 'hasil-rename').replace(/[\\/:*?"<>|]/g, '_');
+        const folder = zip.folder(folderName);
+
         for (let i = 0; i < items.length; i++) {
           const it = items[i];
           const targetName = buildNewName(i, it.ext);
           const shouldConvert = pngToJpgInput.checked && it.ext === '.png';
           const outBlob = shouldConvert ? await convertPngBlobToJpg(it.file, quality) : it.file;
-
-          const url = URL.createObjectURL(outBlob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = targetName;
-          a.click();
-          URL.revokeObjectURL(url);
-          await new Promise(r => setTimeout(r, 140));
+          folder.file(targetName, outBlob);
+          statusEl.textContent = `Memproses ${i + 1}/${items.length}...`;
         }
-        statusEl.textContent = `Selesai memicu download ${items.length} file.`;
+
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${folderName}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        statusEl.textContent = `Selesai! ZIP "${folderName}.zip" (${items.length} file) siap diunduh.`;
       }
     });
   </script>
