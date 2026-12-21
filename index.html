@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PNG → JPG Converter (Viren Tools)</title>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0e1422;
+      --border: rgba(124, 179, 255, 0.22);
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #7cb3ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 1.25rem;
+      min-height: 100svh;
+    }
+    .wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem; }
+    h1 { font-size: 1.35rem; }
+    h1 span { color: var(--accent); }
+    p.sub { color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }
+    label.field { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.85rem; color: var(--muted); flex: 1 1 180px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    input[type="color"] { width: 52px; height: 34px; border: none; background: none; cursor: pointer; }
+    .btn {
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(124, 179, 255, 0.14);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn.primary { background: var(--accent); color: #070b14; border: none; }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+    .file-pick { position: relative; overflow: hidden; display: block; }
+    .file-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .status { font-size: 0.85rem; color: var(--muted); min-height: 1.2em; }
+    .list { display: flex; flex-direction: column; gap: 0.45rem; max-height: 320px; overflow: auto; }
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: 10px;
+      background: rgba(7, 11, 20, 0.65);
+      font-size: 0.8rem;
+    }
+    .item-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .item-meta { color: var(--muted); flex-shrink: 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div>
+      <h1>Viren <span>PNG → JPG</span></h1>
+      <p class="sub">Konversi massal di HP tanpa mengubah nama dasar file. Transparansi PNG diisi warna latar (default putih/gelap sesuai pilihan).</p>
+    </div>
+
+    <div class="card">
+      <label class="btn file-pick">
+        Pilih File PNG (bisa banyak)
+        <input type="file" id="fileInput" accept="image/png,.png" multiple />
+      </label>
+
+      <div class="row">
+        <label class="field">
+          <span>Kualitas JPG: <strong id="qVal">85%</strong></span>
+          <input type="range" id="quality" min="40" max="98" value="85" />
+        </label>
+        <label class="field" style="flex: 0 0 auto;">
+          <span>BG Transparan</span>
+          <input type="color" id="bgColor" value="#ffffff" />
+        </label>
+      </div>
+
+      <div class="row">
+        <button class="btn primary" id="convertBtn" type="button" disabled style="flex: 1;">Convert &amp; Download ZIP</button>
+        <button class="btn" id="clearBtn" type="button" disabled>Reset</button>
+      </div>
+
+      <div class="status" id="status">Belum ada file dipilih.</div>
+      <div class="list" id="fileList"></div>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const qualityEl = document.getElementById('quality');
+    const qVal = document.getElementById('qVal');
+    const bgColorEl = document.getElementById('bgColor');
+    const convertBtn = document.getElementById('convertBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const statusEl = document.getElementById('status');
+    const fileList = document.getElementById('fileList');
+
+    let selectedFiles = [];
+
+    qualityEl.addEventListener('input', () => {
+      qVal.textContent = `${qualityEl.value}%`;
+    });
+
+    function toJpgName(name) {
+      return name.replace(/\.png$/i, '') + '.jpg';
+    }
+
+    function renderList() {
+      fileList.innerHTML = selectedFiles.map(f => `
+        <div class="item">
+          <span class="item-name">${f.name} → <strong>${toJpgName(f.name)}</strong></span>
+          <span class="item-meta">${(f.size / 1024).toFixed(0)} KB</span>
+        </div>
+      `).join('');
+      convertBtn.disabled = selectedFiles.length === 0;
+      clearBtn.disabled = selectedFiles.length === 0;
+      statusEl.textContent = selectedFiles.length
+        ? `${selectedFiles.length} file siap dikonversi.`
+        : 'Belum ada file dipilih.';
+    }
+
+    fileInput.addEventListener('change', () => {
+      selectedFiles = Array.from(fileInput.files || []);
+      renderList();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      selectedFiles = [];
+      fileInput.value = '';
+      renderList();
+    });
+
+    function fileToJpgBlob(file, quality, bgColor) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = bgColor;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(blob => {
+            if (blob) resolve(blob);
+            else reject(new Error('toBlob gagal'));
+          }, 'image/jpeg', quality);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('Gagal baca gambar'));
+        };
+        img.src = url;
+      });
+    }
+
+    convertBtn.addEventListener('click', async () => {
+      if (!selectedFiles.length || typeof JSZip === 'undefined') return;
+      convertBtn.disabled = true;
+      clearBtn.disabled = true;
+      const zip = new JSZip();
+      const quality = Number(qualityEl.value) / 100;
+      const bgColor = bgColorEl.value;
+
+      let totalBefore = 0;
+      let totalAfter = 0;
+
+      for (let i = 0; i < selectedFiles.length; i++) {
+        const f = selectedFiles[i];
+        statusEl.textContent = `Memproses (${i + 1}/${selectedFiles.length}): ${f.name}`;
+        totalBefore += f.size;
+        try {
+          const jpgBlob = await fileToJpgBlob(f, quality, bgColor);
+          totalAfter += jpgBlob.size;
+          zip.file(toJpgName(f.name), jpgBlob);
+        } catch (err) {
+          statusEl.textContent = `Gagal pada ${f.name}, dilewati.`;
+        }
+      }
+
+      statusEl.textContent = 'Membungkus ZIP...';
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(zipBlob);
+      a.download = 'viren-jpg-converted.zip';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+
+      const savedPct = totalBefore > 0 ? Math.max(0, Math.round((1 - totalAfter / totalBefore) * 100)) : 0;
+      statusEl.textContent = `Selesai! ${(totalBefore / 1048576).toFixed(1)} MB → ${(totalAfter / 1048576).toFixed(1)} MB (hemat ~${savedPct}%).`;
+      convertBtn.disabled = false;
+      clearBtn.disabled = false;
+    });
+  </script>
+</body>
+</html>
