@@ -3,79 +3,370 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Batch Rename & PNG to JPG</title>
+  <title>Viren Converter — Batch Rename & PNG to JPG</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 32px auto; padding: 0 16px; background: #111318; color: #eef1f5; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: flex-end; }
-    .field { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; }
-    label { font-size: 12px; color: #9aa4b8; }
-    input, select, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #2b3140; background: #1b202b; color: #fff; }
-    .check { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; border: 1px solid #2b3140; background: #1b202b; font-size: 14px; }
-    .check input { width: auto; padding: 0; }
-    button { cursor: pointer; font-weight: 600; }
-    button.primary { background: #3b82f6; border-color: #3b82f6; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #242a37; }
-    .muted { color: #9aa4b8; font-size: 13px; }
+    :root {
+      --bg: #0c0f15;
+      --card: #141923;
+      --card-2: #1b2230;
+      --border: #283246;
+      --text: #eef2f8;
+      --muted: #96a3bc;
+      --accent: #4f8cff;
+      --accent-2: #2b6cb0;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 14px 48px;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172033 0%, var(--bg) 55%);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .sample-pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: #cfe0ff;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+    }
+
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+    .col-3 { grid-column: span 3; }
+    .col-12 { grid-column: span 12; }
+
+    @media (max-width: 680px) {
+      .col-6, .col-4, .col-3 { grid-column: span 12; }
+      .header { flex-direction: column; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .option-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .range-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 210px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .range-box input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover { background: #3b7cf5; }
+
+    button.success {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #fff;
+    }
+
+    .progress-wrap {
+      margin-top: 14px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--card-2);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #38bdf8);
+      transition: width 0.2s ease;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: var(--card);
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    .badge.ok { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .badge.warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .badge.err { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+
+    .empty {
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 </head>
 <body>
-  <h2>Batch Rename &amp; PNG → JPG</h2>
-  <p class="muted">Anti-macet 4/5: release memori per foto, fallback aman jika 1 file gagal encode, dan ZIP mode <code>STORE</code>.</p>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1>Viren Converter</h1>
+        <p>Batch rename foto &amp; konversi PNG → JPG (100% lokal di browser)</p>
+      </div>
+      <div class="sample-pill" id="liveSample">Preview: Juriyeah - Tsaritsa 01.jpg</div>
+    </div>
 
-  <div class="row">
-    <div class="field" style="flex: 2; min-width: 220px;">
-      <label for="baseName">Base Name</label>
-      <input id="baseName" type="text" value="Juriyeah - Tsaritsa" placeholder="Contoh: Juriyeah - Tsaritsa" />
+    <div class="card">
+      <div class="grid">
+        <div class="field col-6">
+          <label for="baseName">Base Name</label>
+          <input id="baseName" type="text" value="Juriyeah - Tsaritsa" placeholder="Contoh: Juriyeah - Tsaritsa" />
+        </div>
+        <div class="field col-2">
+          <label for="startNum">Mulai Dari</label>
+          <input id="startNum" type="number" value="1" min="0" />
+        </div>
+        <div class="field col-2">
+          <label for="padLen">Jumlah Digit</label>
+          <select id="padLen">
+            <option value="1">1 (1, 2)</option>
+            <option value="2" selected>2 (01, 02)</option>
+            <option value="3">3 (001)</option>
+            <option value="4">4 (0001)</option>
+          </select>
+        </div>
+        <div class="field col-2">
+          <label for="sepStyle">Pemisah</label>
+          <select id="sepStyle">
+            <option value=" ">Spasi</option>
+            <option value=" - ">Strip ( - )</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="option-bar">
+        <label class="check">
+          <input id="pngToJpg" type="checkbox" checked />
+          <span>Konversi PNG → JPG</span>
+        </label>
+        <div class="range-box">
+          <span>Kualitas JPG</span>
+          <input id="jpgQuality" type="range" min="0.5" max="1" step="0.02" value="0.85" />
+          <strong id="qVal">0.85</strong>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="pickFolder" class="primary">Pilih Folder (Langsung)</button>
+        <button id="pickFiles">Pilih File (HP / ZIP)</button>
+        <button id="runRename" class="success">Eksekusi &amp; Proses</button>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="status">Belum ada file dipilih.</span>
+          <span id="pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
     </div>
-    <div class="field" style="max-width: 110px;">
-      <label for="startNum">Mulai Dari</label>
-      <input id="startNum" type="number" value="1" min="0" />
-    </div>
-    <div class="field" style="max-width: 140px;">
-      <label for="padLen">Jumlah Digit (1–4)</label>
-      <select id="padLen">
-        <option value="1">1 (1, 2, 3)</option>
-        <option value="2" selected>2 (01, 02, 10)</option>
-        <option value="3">3 (001, 010)</option>
-        <option value="4">4 (0001)</option>
-      </select>
-    </div>
-    <div class="field" style="max-width: 140px;">
-      <label for="sepStyle">Pemisah Nomor</label>
-      <select id="sepStyle">
-        <option value=" ">Spasi (01)</option>
-        <option value=" - ">Strip ( - 01)</option>
-      </select>
+
+    <div class="card" style="padding: 0; overflow: hidden;">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 52px;">#</th>
+              <th>Nama Lama</th>
+              <th>Nama Baru</th>
+              <th style="width: 120px;">Status</th>
+            </tr>
+          </thead>
+          <tbody id="preview">
+            <tr><td colspan="4" class="empty">Pilih folder atau file foto untuk melihat preview.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
-
-  <div class="row">
-    <label class="check">
-      <input id="pngToJpg" type="checkbox" checked />
-      <span>Konversi PNG ke JPG</span>
-    </label>
-    <div class="field" style="max-width: 180px;">
-      <label for="jpgQuality">Kualitas JPG (<span id="qVal">0.85</span>)</label>
-      <input id="jpgQuality" type="range" min="0.5" max="1" step="0.02" value="0.85" />
-    </div>
-  </div>
-
-  <div class="row">
-    <button id="pickFolder" class="primary">Pilih Folder (Rename Langsung)</button>
-    <button id="pickFiles">Pilih File (Fallback)</button>
-    <button id="runRename">Eksekusi Rename &amp; Proses</button>
-  </div>
-
-  <div id="status" class="muted">Belum ada file dipilih.</div>
-
-  <table>
-    <thead>
-      <tr><th>#</th><th>Nama Lama</th><th>Nama Baru</th><th>Status</th></tr>
-    </thead>
-    <tbody id="preview"></tbody>
-  </table>
 
   <script>
     let mode = null;
@@ -89,8 +380,11 @@
     const pngToJpgInput = document.getElementById('pngToJpg');
     const qualityInput = document.getElementById('jpgQuality');
     const qValEl = document.getElementById('qVal');
+    const liveSampleEl = document.getElementById('liveSample');
     const previewEl = document.getElementById('preview');
     const statusEl = document.getElementById('status');
+    const pctEl = document.getElementById('pct');
+    const progressFillEl = document.getElementById('progressFill');
 
     const imgExts = ['.jpg', '.jpeg', '.png', '.webp'];
 
@@ -114,20 +408,43 @@
       return `${base}${sep}${num}${getTargetExt(ext)}`;
     }
 
+    function setProgress(current, total) {
+      const pct = total ? Math.round((current / total) * 100) : 0;
+      progressFillEl.style.width = `${pct}%`;
+      pctEl.textContent = `${pct}%`;
+    }
+
+    function badgeClass(text) {
+      if (/selesai|masuk zip/i.test(text)) return 'badge ok';
+      if (/proses|menunggu/i.test(text)) return 'badge warn';
+      if (/gagal/i.test(text)) return 'badge err';
+      return 'badge';
+    }
+
     function renderPreview(statuses = []) {
-      qValEl.textContent = Number(qualityInput.value).toFixed(2);
+      const q = Number(qualityInput.value).toFixed(2);
+      qValEl.textContent = q;
+      liveSampleEl.textContent = `Preview: ${buildNewName(0, pngToJpgInput.checked ? '.png' : '.jpg')}`;
+
+      if (!items.length) {
+        previewEl.innerHTML = '<tr><td colspan="4" class="empty">Pilih folder atau file foto untuk melihat preview.</td></tr>';
+        return;
+      }
+
       previewEl.innerHTML = '';
       items.forEach((it, i) => {
         const nextName = buildNewName(i, it.ext);
-        const defaultAksi = (pngToJpgInput.checked && it.ext === '.png') ? 'PNG → JPG' : 'Rename';
-        const aksi = statuses[i] || defaultAksi;
+        const defaultLabel = (pngToJpgInput.checked && it.ext === '.png') ? 'PNG → JPG' : 'Rename';
+        const label = statuses[i] || defaultLabel;
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${i + 1}</td><td>${it.name}</td><td>${nextName}</td><td>${aksi}</td>`;
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${it.name}</td>
+          <td>${nextName}</td>
+          <td><span class="${badgeClass(label)}">${label}</span></td>
+        `;
         previewEl.appendChild(tr);
       });
-      if (!statuses.length) {
-        statusEl.textContent = `${items.length} file siap diproses (${mode || 'belum ada mode'}).`;
-      }
     }
 
     async function convertPngBlobToJpg(blob, quality) {
@@ -158,7 +475,7 @@
 
     document.getElementById('pickFolder').addEventListener('click', async () => {
       if (!window.showDirectoryPicker) {
-        alert('Browser ini belum mendukung rename langsung folder. Pakai "Pilih File (Fallback)" atau Chrome/Edge.');
+        alert('Browser ini belum mendukung rename langsung folder. Pakai "Pilih File (HP / ZIP)" atau Chrome/Edge.');
         return;
       }
       dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
@@ -171,6 +488,8 @@
       found.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
       items = found;
       mode = 'folder';
+      setProgress(0, items.length);
+      statusEl.textContent = `${items.length} file siap (mode folder).`;
       renderPreview();
     });
 
@@ -183,6 +502,8 @@
       files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
       items = files.map(file => ({ name: file.name, ext: splitExt(file.name).ext, file }));
       mode = 'files';
+      setProgress(0, items.length);
+      statusEl.textContent = `${items.length} file siap (mode ZIP).`;
       renderPreview();
     });
     document.getElementById('pickFiles').addEventListener('click', () => fileInput.click());
@@ -196,6 +517,7 @@
       if (!items.length) return alert('Pilih folder atau file dulu.');
       const quality = parseFloat(qualityInput.value) || 0.85;
       const statuses = items.map(() => 'Menunggu');
+      renderPreview(statuses);
 
       if (mode === 'folder') {
         let ok = 0;
@@ -204,6 +526,7 @@
           const targetName = buildNewName(i, it.ext);
           const shouldConvert = pngToJpgInput.checked && it.ext === '.png';
           statuses[i] = 'Proses...';
+          statusEl.textContent = `Memproses ${i + 1}/${items.length}...`;
           renderPreview(statuses);
 
           try {
@@ -227,15 +550,15 @@
             it.ext = splitExt(finalName).ext;
             statuses[i] = 'Selesai';
             ok++;
-          } catch (err) {
-            statuses[i] = `Gagal: ${err.message || 'error'}`;
+          } catch {
+            statuses[i] = 'Gagal';
           }
+          setProgress(i + 1, items.length);
           renderPreview(statuses);
           await new Promise(r => setTimeout(r, 40));
         }
-        statusEl.textContent = `Selesai! ${ok}/${items.length} file berhasil diproses langsung di folder.`;
+        statusEl.textContent = `Selesai! ${ok}/${items.length} file diproses langsung di folder.`;
       } else {
-        statusEl.textContent = 'Menyiapkan ZIP...';
         const zip = new JSZip();
         const folderName = (baseInput.value.trim() || 'hasil-rename').replace(/[\\/:*?"<>|]/g, '_');
         const folder = zip.folder(folderName);
@@ -246,6 +569,7 @@
           const targetName = buildNewName(i, it.ext);
           const shouldConvert = pngToJpgInput.checked && it.ext === '.png';
           statuses[i] = 'Proses...';
+          statusEl.textContent = `Menyiapkan ${i + 1}/${items.length}...`;
           renderPreview(statuses);
 
           try {
@@ -263,9 +587,10 @@
             folder.file(finalName, buf);
             statuses[i] = 'Masuk ZIP';
             ok++;
-          } catch (err) {
-            statuses[i] = `Gagal: ${err.message || 'error'}`;
+          } catch {
+            statuses[i] = 'Gagal';
           }
+          setProgress(i + 1, items.length);
           renderPreview(statuses);
           await new Promise(r => setTimeout(r, 40));
         }
@@ -280,9 +605,11 @@
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 2000);
-        statusEl.textContent = `Selesai! ZIP "${folderName}.zip" (${ok}/${items.length} file) siap diunduh.`;
+        statusEl.textContent = `Selesai! ${folderName}.zip (${ok}/${items.length} file) siap diunduh.`;
       }
     });
+
+    renderPreview();
   </script>
 </body>
 </html>
