@@ -903,23 +903,45 @@
     function svgToAmXml(svgStr) {
       const parser = new DOMParser();
       const doc = parser.parseFromString(svgStr, 'image/svg+xml');
+      const svgEl = doc.querySelector('svg');
       const paths = doc.querySelectorAll('path');
       const title = (vecTitleInput.value.trim() || 'Vektor_AM');
       const width = parseInt(vecWidthInput.value, 10) || 1080;
       const height = parseInt(vecHeightInput.value, 10) || 1080;
 
+      // Ambil ukuran asli SVG untuk penyesuaian skala & posisi tengah
+      let svgW = width, svgH = height;
+      if (svgEl) {
+        const vb = svgEl.getAttribute('viewBox');
+        if (vb) {
+          const parts = vb.trim().split(/[\s,]+/).map(Number);
+          if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
+            svgW = parts[2];
+            svgH = parts[3];
+          }
+        } else {
+          svgW = parseFloat(svgEl.getAttribute('width')) || width;
+          svgH = parseFloat(svgEl.getAttribute('height')) || height;
+        }
+      }
+
+      const scale = Math.min(width / svgW, height / svgH);
+      const offsetX = (width / 2) - (svgW * scale / 2);
+      const offsetY = (height / 2) - (svgH * scale / 2);
+
       let xml = `<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>\n`;
-      xml += `<scene title="${escapeXml(title)}" width="${width}" height="${height}" fps="30" totalTime="5000" bgcolor="#ff000000" amver="10000">\n`;
+      xml += `<scene title="${escapeXml(title)}" width="${width}" height="${height}" exportWidth="${width}" exportHeight="${height}" precompose="dynamicResolution" bgcolor="#ff000000" totalTime="5000" fps="30" modifiedTime="0" amver="1001610" ffver="106">\n`;
 
       paths.forEach((p, i) => {
         const d = p.getAttribute('d') || '';
         const fill = rgbToHex(p.getAttribute('fill') || '#ffffff');
-        xml += `  <shape id="${i + 1}" label="Vector_${i + 1}" startTime="0" endTime="5000" fillType="color" s=".custom">\n`;
+        xml += `  <shape id="${1000 + i}" label="Vector_${i + 1}" startTime="0" endTime="5000" fillType="color" s=".vector">\n`;
         xml += `    <transform>\n`;
-        xml += `      <location value="${(width / 2).toFixed(1)},${(height / 2).toFixed(1)},0.0" />\n`;
+        xml += `      <location value="${offsetX.toFixed(2)},${offsetY.toFixed(2)},0.00" />\n`;
+        xml += `      <scale value="${scale.toFixed(4)},${scale.toFixed(4)}" />\n`;
         xml += `    </transform>\n`;
         xml += `    <fillColor value="${fill}" />\n`;
-        xml += `    <property name="path" type="string" value="${escapeXml(d)}" />\n`;
+        xml += `    <path d="${escapeXml(d)}" />\n`;
         xml += `  </shape>\n`;
       });
 
