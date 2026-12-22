@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Viren Converter — Batch Rename & PNG to JPG</title>
+  <title>Viren Converter — Batch Rename, PNG to JPG &amp; AM XML</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -67,6 +67,38 @@
       text-overflow: ellipsis;
     }
 
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -85,10 +117,11 @@
     .col-6 { grid-column: span 6; }
     .col-4 { grid-column: span 4; }
     .col-3 { grid-column: span 3; }
+    .col-2 { grid-column: span 2; }
     .col-12 { grid-column: span 12; }
 
     @media (max-width: 680px) {
-      .col-6, .col-4, .col-3 { grid-column: span 12; }
+      .col-6, .col-4, .col-3, .col-2 { grid-column: span 12; }
       .header { flex-direction: column; }
     }
 
@@ -184,6 +217,7 @@
     }
 
     button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
 
     button.primary {
       background: var(--accent);
@@ -199,9 +233,7 @@
       color: #fff;
     }
 
-    .progress-wrap {
-      margin-top: 14px;
-    }
+    .progress-wrap { margin-top: 14px; }
 
     .progress-meta {
       display: flex;
@@ -279,96 +311,232 @@
       color: var(--muted);
       font-size: 13px;
     }
+
+    /* Preview Vektor */
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .preview-grid { grid-template-columns: 1fr; }
+    }
+
+    .preview-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .preview-box h3 {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .preview-stage {
+      min-height: 220px;
+      max-height: 360px;
+      border-radius: 8px;
+      background: repeating-conic-gradient(#1f2937 0% 25%, #111827 0% 50%) 50% / 16px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 8px;
+    }
+
+    .preview-stage img,
+    .preview-stage svg {
+      max-width: 100%;
+      max-height: 340px;
+      height: auto;
+      width: auto;
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/imagetracerjs@1.2.6/imagetracer_v1.2.6.min.js"></script>
 </head>
 <body>
   <div class="wrap">
     <div class="header">
       <div>
         <h1>Viren Converter</h1>
-        <p>Batch rename foto &amp; konversi PNG → JPG (100% lokal di browser)</p>
+        <p>Batch rename, PNG → JPG, &amp; Gambar → Vektor → XML Alight Motion (100% lokal di browser)</p>
       </div>
       <div class="sample-pill" id="liveSample">Preview: Juriyeah - Tsaritsa 01.jpg</div>
     </div>
 
-    <div class="card">
-      <div class="grid">
-        <div class="field col-6">
-          <label for="baseName">Base Name</label>
-          <input id="baseName" type="text" value="Juriyeah - Tsaritsa" placeholder="Contoh: Juriyeah - Tsaritsa" />
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-rename">Batch Rename &amp; JPG</button>
+      <button class="tab-btn" data-tab="tab-vector">Gambar → Vektor → XML (AM)</button>
+    </div>
+
+    <!-- TAB 1: BATCH RENAME & PNG TO JPG -->
+    <div id="tab-rename" class="tab-panel active">
+      <div class="card">
+        <div class="grid">
+          <div class="field col-6">
+            <label for="baseName">Base Name</label>
+            <input id="baseName" type="text" value="Juriyeah - Tsaritsa" placeholder="Contoh: Juriyeah - Tsaritsa" />
+          </div>
+          <div class="field col-2">
+            <label for="startNum">Mulai Dari</label>
+            <input id="startNum" type="number" value="1" min="0" />
+          </div>
+          <div class="field col-2">
+            <label for="padLen">Jumlah Digit</label>
+            <select id="padLen">
+              <option value="1">1 (1, 2)</option>
+              <option value="2" selected>2 (01, 02)</option>
+              <option value="3">3 (001)</option>
+              <option value="4">4 (0001)</option>
+            </select>
+          </div>
+          <div class="field col-2">
+            <label for="sepStyle">Pemisah</label>
+            <select id="sepStyle">
+              <option value=" ">Spasi</option>
+              <option value=" - ">Strip ( - )</option>
+            </select>
+          </div>
         </div>
-        <div class="field col-2">
-          <label for="startNum">Mulai Dari</label>
-          <input id="startNum" type="number" value="1" min="0" />
+
+        <div class="option-bar">
+          <label class="check">
+            <input id="pngToJpg" type="checkbox" checked />
+            <span>Konversi PNG → JPG</span>
+          </label>
+          <div class="range-box">
+            <span>Kualitas JPG</span>
+            <input id="jpgQuality" type="range" min="0.5" max="1" step="0.02" value="0.85" />
+            <strong id="qVal">0.85</strong>
+          </div>
         </div>
-        <div class="field col-2">
-          <label for="padLen">Jumlah Digit</label>
-          <select id="padLen">
-            <option value="1">1 (1, 2)</option>
-            <option value="2" selected>2 (01, 02)</option>
-            <option value="3">3 (001)</option>
-            <option value="4">4 (0001)</option>
-          </select>
+
+        <div class="actions">
+          <button id="pickFolder" class="primary">Pilih Folder (Langsung)</button>
+          <button id="pickFiles">Pilih File (HP / ZIP)</button>
+          <button id="runRename" class="success">Eksekusi &amp; Proses</button>
         </div>
-        <div class="field col-2">
-          <label for="sepStyle">Pemisah</label>
-          <select id="sepStyle">
-            <option value=" ">Spasi</option>
-            <option value=" - ">Strip ( - )</option>
-          </select>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="status">Belum ada file dipilih.</span>
+            <span id="pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
         </div>
       </div>
 
-      <div class="option-bar">
-        <label class="check">
-          <input id="pngToJpg" type="checkbox" checked />
-          <span>Konversi PNG → JPG</span>
-        </label>
-        <div class="range-box">
-          <span>Kualitas JPG</span>
-          <input id="jpgQuality" type="range" min="0.5" max="1" step="0.02" value="0.85" />
-          <strong id="qVal">0.85</strong>
-        </div>
-      </div>
-
-      <div class="actions">
-        <button id="pickFolder" class="primary">Pilih Folder (Langsung)</button>
-        <button id="pickFiles">Pilih File (HP / ZIP)</button>
-        <button id="runRename" class="success">Eksekusi &amp; Proses</button>
-      </div>
-
-      <div class="progress-wrap">
-        <div class="progress-meta">
-          <span id="status">Belum ada file dipilih.</span>
-          <span id="pct">0%</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill"></div>
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 52px;">#</th>
+                <th>Nama Lama</th>
+                <th>Nama Baru</th>
+                <th style="width: 120px;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="preview">
+              <tr><td colspan="4" class="empty">Pilih folder atau file foto untuk melihat preview.</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
 
-    <div class="card" style="padding: 0; overflow: hidden;">
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th style="width: 52px;">#</th>
-              <th>Nama Lama</th>
-              <th>Nama Baru</th>
-              <th style="width: 120px;">Status</th>
-            </tr>
-          </thead>
-          <tbody id="preview">
-            <tr><td colspan="4" class="empty">Pilih folder atau file foto untuk melihat preview.</td></tr>
-          </tbody>
-        </table>
+    <!-- TAB 2: GAMBAR -> VEKTOR SVG -> XML ALIGHT MOTION -->
+    <div id="tab-vector" class="tab-panel">
+      <div class="card">
+        <div class="grid">
+          <div class="field col-6">
+            <label for="vecTitle">Judul Scene / Nama File</label>
+            <input id="vecTitle" type="text" value="Vektor_AM" placeholder="Contoh: Logo_Saya" />
+          </div>
+          <div class="field col-3">
+            <label for="vecWidth">Lebar Kanvas (px)</label>
+            <input id="vecWidth" type="number" value="1080" min="100" />
+          </div>
+          <div class="field col-3">
+            <label for="vecHeight">Tinggi Kanvas (px)</label>
+            <input id="vecHeight" type="number" value="1080" min="100" />
+          </div>
+        </div>
+
+        <div class="option-bar">
+          <div class="range-box">
+            <span>Jumlah Warna</span>
+            <input id="vecColors" type="range" min="2" max="32" step="1" value="8" />
+            <strong id="vecColorsVal">8</strong>
+          </div>
+          <div class="range-box">
+            <span>Filter Noise</span>
+            <input id="vecSpeckle" type="range" min="1" max="30" step="1" value="8" />
+            <strong id="vecSpeckleVal">8</strong>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="pickVecImg" class="primary">Pilih Gambar (PNG/JPG)</button>
+          <button id="runTrace" class="success" disabled>Trace ke Vektor</button>
+          <button id="dlSvg" disabled>Download SVG</button>
+          <button id="dlXml" class="primary" disabled>Download XML (AM)</button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="vecStatus">Belum ada gambar dipilih.</span>
+            <span id="vecCount">0 layer</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="preview-grid">
+          <div class="preview-box">
+            <h3>Gambar Asli</h3>
+            <div class="preview-stage" id="origStage">
+              <span class="empty">Pilih gambar dulu</span>
+            </div>
+          </div>
+          <div class="preview-box">
+            <h3>Hasil Vektor (SVG)</h3>
+            <div class="preview-stage" id="svgStage">
+              <span class="empty">Klik "Trace ke Vektor"</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
+    /* =========================
+       NAVIGASI TAB
+    ========================= */
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    /* =========================
+       TAB 1: BATCH RENAME & JPG
+    ========================= */
     let mode = null;
     let dirHandle = null;
     let items = [];
@@ -610,6 +778,179 @@
     });
 
     renderPreview();
+
+    /* =========================
+       TAB 2: GAMBAR -> SVG -> XML AM
+    ========================= */
+    const vecTitleInput = document.getElementById('vecTitle');
+    const vecWidthInput = document.getElementById('vecWidth');
+    const vecHeightInput = document.getElementById('vecHeight');
+    const vecColorsInput = document.getElementById('vecColors');
+    const vecColorsVal = document.getElementById('vecColorsVal');
+    const vecSpeckleInput = document.getElementById('vecSpeckle');
+    const vecSpeckleVal = document.getElementById('vecSpeckleVal');
+    const vecStatusEl = document.getElementById('vecStatus');
+    const vecCountEl = document.getElementById('vecCount');
+    const origStage = document.getElementById('origStage');
+    const svgStage = document.getElementById('svgStage');
+    const runTraceBtn = document.getElementById('runTrace');
+    const dlSvgBtn = document.getElementById('dlSvg');
+    const dlXmlBtn = document.getElementById('dlXml');
+
+    let currentImgDataUrl = null;
+    let currentSvgString = '';
+
+    vecColorsInput.addEventListener('input', () => vecColorsVal.textContent = vecColorsInput.value);
+    vecSpeckleInput.addEventListener('input', () => vecSpeckleVal.textContent = vecSpeckleInput.value);
+
+    const vecFileInput = document.createElement('input');
+    vecFileInput.type = 'file';
+    vecFileInput.accept = 'image/png,image/jpeg,image/webp';
+    document.getElementById('pickVecImg').addEventListener('click', () => vecFileInput.click());
+
+    vecFileInput.addEventListener('change', () => {
+      const file = vecFileInput.files && vecFileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        currentImgDataUrl = e.target.result;
+        origStage.innerHTML = `<img src="${currentImgDataUrl}" alt="Original" />`;
+        svgStage.innerHTML = '<span class="empty">Klik "Trace ke Vektor"</span>';
+        currentSvgString = '';
+        runTraceBtn.disabled = false;
+        dlSvgBtn.disabled = true;
+        dlXmlBtn.disabled = true;
+        vecStatusEl.textContent = `Siap: ${file.name}`;
+        vecCountEl.textContent = '0 layer';
+        if (!vecTitleInput.value || vecTitleInput.value === 'Vektor_AM') {
+          vecTitleInput.value = splitExt(file.name).stem.replace(/[\\/:*?"<>|]/g, '_');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    runTraceBtn.addEventListener('click', () => {
+      if (!currentImgDataUrl) return;
+      if (typeof ImageTracer === 'undefined') {
+        alert('Library ImageTracer belum selesai dimuat. Pastikan koneksi internet aktif.');
+        return;
+      }
+
+      vecStatusEl.textContent = 'Sedang memproses vektorisasi...';
+      runTraceBtn.disabled = true;
+
+      setTimeout(() => {
+        try {
+          const options = {
+            numberofcolors: parseInt(vecColorsInput.value, 10) || 8,
+            pathomit: parseInt(vecSpeckleInput.value, 10) || 8,
+            ltres: 1,
+            qtres: 1,
+            scale: 1,
+            viewbox: true
+          };
+
+          ImageTracer.imageToSVG(currentImgDataUrl, (svgstr) => {
+            currentSvgString = svgstr;
+            svgStage.innerHTML = svgstr;
+
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(svgstr, 'image/svg+xml');
+            const pathCount = doc.querySelectorAll('path').length;
+
+            vecCountEl.textContent = `${pathCount} layer`;
+            vecStatusEl.textContent = 'Vektor selesai dibuat!';
+            runTraceBtn.disabled = false;
+            dlSvgBtn.disabled = false;
+            dlXmlBtn.disabled = false;
+          }, options);
+        } catch (err) {
+          vecStatusEl.textContent = 'Gagal melakukan trace gambar.';
+          runTraceBtn.disabled = false;
+        }
+      }, 50);
+    });
+
+    function rgbToHex(color) {
+      if (!color) return '#ffffffff';
+      if (color.startsWith('#')) {
+        if (color.length === 7) return '#ff' + color.slice(1).toLowerCase();
+        if (color.length === 4) {
+          const r = color[1], g = color[2], b = color[3];
+          return `#ff${r}${r}${g}${g}${b}${b}`.toLowerCase();
+        }
+        return color;
+      }
+      const m = color.match(/rgb\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/i);
+      if (m) {
+        const hex = [m[1], m[2], m[3]]
+          .map(n => Math.max(0, Math.min(255, parseInt(n, 10))).toString(16).padStart(2, '0'))
+          .join('');
+        return `#ff${hex}`;
+      }
+      return '#ffffffff';
+    }
+
+    function escapeXml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function svgToAmXml(svgStr) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(svgStr, 'image/svg+xml');
+      const paths = doc.querySelectorAll('path');
+      const title = (vecTitleInput.value.trim() || 'Vektor_AM');
+      const width = parseInt(vecWidthInput.value, 10) || 1080;
+      const height = parseInt(vecHeightInput.value, 10) || 1080;
+
+      let xml = `<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>\n`;
+      xml += `<scene title="${escapeXml(title)}" width="${width}" height="${height}" fps="30" totalTime="5000" bgcolor="#ff000000" amver="10000">\n`;
+
+      paths.forEach((p, i) => {
+        const d = p.getAttribute('d') || '';
+        const fill = rgbToHex(p.getAttribute('fill') || '#ffffff');
+        xml += `  <shape id="${i + 1}" label="Vector_${i + 1}" startTime="0" endTime="5000" fillType="color" s=".custom">\n`;
+        xml += `    <transform>\n`;
+        xml += `      <location value="${(width / 2).toFixed(1)},${(height / 2).toFixed(1)},0.0" />\n`;
+        xml += `    </transform>\n`;
+        xml += `    <fillColor value="${fill}" />\n`;
+        xml += `    <property name="path" type="string" value="${escapeXml(d)}" />\n`;
+        xml += `  </shape>\n`;
+      });
+
+      xml += `</scene>`;
+      return xml;
+    }
+
+    function downloadText(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    dlSvgBtn.addEventListener('click', () => {
+      if (!currentSvgString) return;
+      const name = (vecTitleInput.value.trim() || 'Vektor_AM').replace(/[\\/:*?"<>|]/g, '_');
+      downloadText(`${name}.svg`, currentSvgString, 'image/svg+xml;charset=utf-8');
+    });
+
+    dlXmlBtn.addEventListener('click', () => {
+      if (!currentSvgString) return;
+      const name = (vecTitleInput.value.trim() || 'Vektor_AM').replace(/[\\/:*?"<>|]/g, '_');
+      const amXml = svgToAmXml(currentSvgString);
+      downloadText(`${name}.xml`, amXml, 'application/xml;charset=utf-8');
+    });
   </script>
 </body>
 </html>
