@@ -368,14 +368,14 @@
     <div class="header">
       <div>
         <h1>Viren Converter</h1>
-        <p>Batch rename, PNG → JPG, &amp; Gambar → Vektor → XML Alight Motion (100% lokal di browser)</p>
+        <p>Batch rename, PNG → JPG, &amp; Gambar/SVG → XML Alight Motion (100% lokal di browser)</p>
       </div>
       <div class="sample-pill" id="liveSample">Preview: Juriyeah - Tsaritsa 01.jpg</div>
     </div>
 
     <div class="tabs">
       <button class="tab-btn active" data-tab="tab-rename">Batch Rename &amp; JPG</button>
-      <button class="tab-btn" data-tab="tab-vector">Gambar → Vektor → XML (AM)</button>
+      <button class="tab-btn" data-tab="tab-vector">Gambar → SVG → XML (AM)</button>
     </div>
 
     <!-- TAB 1: BATCH RENAME & PNG TO JPG -->
@@ -456,7 +456,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: GAMBAR -> VEKTOR SVG -> XML ALIGHT MOTION -->
+    <!-- TAB 2: GAMBAR / SVG -> XML ALIGHT MOTION -->
     <div id="tab-vector" class="tab-panel">
       <div class="card">
         <div class="grid">
@@ -488,15 +488,16 @@
         </div>
 
         <div class="actions">
-          <button id="pickVecImg" class="primary">Pilih Gambar (PNG/JPG)</button>
-          <button id="runTrace" class="success" disabled>Trace ke Vektor</button>
+          <button id="pickVecImg" class="primary">1. Pilih Gambar (PNG/JPG)</button>
+          <button id="runTrace" class="success" disabled>2. Trace ke SVG</button>
+          <button id="pickSvgDirect">Atau Upload SVG Langsung</button>
           <button id="dlSvg" disabled>Download SVG</button>
-          <button id="dlXml" class="primary" disabled>Download XML (AM)</button>
+          <button id="dlXml" class="primary" disabled>3. Convert &amp; Download XML (AM)</button>
         </div>
 
         <div class="progress-wrap">
           <div class="progress-meta">
-            <span id="vecStatus">Belum ada gambar dipilih.</span>
+            <span id="vecStatus">Pilih gambar untuk di-trace atau upload file .svg langsung.</span>
             <span id="vecCount">0 layer</span>
           </div>
         </div>
@@ -513,7 +514,7 @@
           <div class="preview-box">
             <h3>Hasil Vektor (SVG)</h3>
             <div class="preview-stage" id="svgStage">
-              <span class="empty">Klik "Trace ke Vektor"</span>
+              <span class="empty">Hasil SVG akan tampil di sini</span>
             </div>
           </div>
         </div>
@@ -803,6 +804,19 @@
     vecColorsInput.addEventListener('input', () => vecColorsVal.textContent = vecColorsInput.value);
     vecSpeckleInput.addEventListener('input', () => vecSpeckleVal.textContent = vecSpeckleInput.value);
 
+    function applySvgString(svgstr, labelText) {
+      currentSvgString = svgstr;
+      svgStage.innerHTML = svgstr;
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(svgstr, 'image/svg+xml');
+      const pathCount = doc.querySelectorAll('path').length;
+      vecCountEl.textContent = `${pathCount} layer`;
+      vecStatusEl.textContent = labelText || 'SVG siap dikonversi ke XML!';
+      dlSvgBtn.disabled = false;
+      dlXmlBtn.disabled = false;
+    }
+
+    // Input 1: Gambar (PNG/JPG/WebP)
     const vecFileInput = document.createElement('input');
     vecFileInput.type = 'file';
     vecFileInput.accept = 'image/png,image/jpeg,image/webp';
@@ -815,18 +829,39 @@
       reader.onload = (e) => {
         currentImgDataUrl = e.target.result;
         origStage.innerHTML = `<img src="${currentImgDataUrl}" alt="Original" />`;
-        svgStage.innerHTML = '<span class="empty">Klik "Trace ke Vektor"</span>';
+        svgStage.innerHTML = '<span class="empty">Klik "2. Trace ke SVG"</span>';
         currentSvgString = '';
         runTraceBtn.disabled = false;
         dlSvgBtn.disabled = true;
         dlXmlBtn.disabled = true;
-        vecStatusEl.textContent = `Siap: ${file.name}`;
+        vecStatusEl.textContent = `Gambar siap: ${file.name}`;
         vecCountEl.textContent = '0 layer';
         if (!vecTitleInput.value || vecTitleInput.value === 'Vektor_AM') {
           vecTitleInput.value = splitExt(file.name).stem.replace(/[\\/:*?"<>|]/g, '_');
         }
       };
       reader.readAsDataURL(file);
+    });
+
+    // Input 2: Upload file .SVG langsung
+    const svgFileInput = document.createElement('input');
+    svgFileInput.type = 'file';
+    svgFileInput.accept = '.svg,image/svg+xml';
+    document.getElementById('pickSvgDirect').addEventListener('click', () => svgFileInput.click());
+
+    svgFileInput.addEventListener('change', () => {
+      const file = svgFileInput.files && svgFileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        origStage.innerHTML = '<span class="empty">Mode Upload SVG Langsung</span>';
+        runTraceBtn.disabled = true;
+        if (!vecTitleInput.value || vecTitleInput.value === 'Vektor_AM') {
+          vecTitleInput.value = splitExt(file.name).stem.replace(/[\\/:*?"<>|]/g, '_');
+        }
+        applySvgString(e.target.result, `SVG dimuat: ${file.name} (siap convert ke XML)`);
+      };
+      reader.readAsText(file, 'utf-8');
     });
 
     runTraceBtn.addEventListener('click', () => {
@@ -836,7 +871,7 @@
         return;
       }
 
-      vecStatusEl.textContent = 'Sedang memproses vektorisasi...';
+      vecStatusEl.textContent = 'Sedang memproses vektorisasi ke SVG...';
       runTraceBtn.disabled = true;
 
       setTimeout(() => {
@@ -851,18 +886,8 @@
           };
 
           ImageTracer.imageToSVG(currentImgDataUrl, (svgstr) => {
-            currentSvgString = svgstr;
-            svgStage.innerHTML = svgstr;
-
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(svgstr, 'image/svg+xml');
-            const pathCount = doc.querySelectorAll('path').length;
-
-            vecCountEl.textContent = `${pathCount} layer`;
-            vecStatusEl.textContent = 'Vektor selesai dibuat!';
+            applySvgString(svgstr, 'SVG selesai dibuat! Siap download SVG atau convert ke XML.');
             runTraceBtn.disabled = false;
-            dlSvgBtn.disabled = false;
-            dlXmlBtn.disabled = false;
           }, options);
         } catch (err) {
           vecStatusEl.textContent = 'Gagal melakukan trace gambar.';
