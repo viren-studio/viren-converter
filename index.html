@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Viren Converter — Batch Rename, PNG to JPG &amp; AM XML</title>
+  <title>Viren Converter — Batch Rename &amp; Image to ZIP HD</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -165,17 +165,38 @@
       border-top: 1px solid rgba(255, 255, 255, 0.06);
     }
 
-    .check {
+    .radio-group {
       display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 12px;
-      border-radius: 10px;
+      gap: 6px;
       background: var(--card-2);
       border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .radio-opt {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 7px;
       font-size: 13px;
+      color: var(--muted);
       cursor: pointer;
       user-select: none;
+      transition: all 0.15s ease;
+    }
+
+    .radio-opt input {
+      margin: 0;
+      accent-color: var(--accent);
+      display: none;
+    }
+
+    .radio-opt.selected {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
     }
 
     .range-box {
@@ -189,6 +210,11 @@
       background: var(--card-2);
       border: 1px solid var(--border);
       font-size: 13px;
+    }
+
+    .range-box.disabled {
+      opacity: 0.45;
+      pointer-events: none;
     }
 
     .range-box input[type="range"] {
@@ -231,6 +257,12 @@
       background: #16a34a;
       border-color: #16a34a;
       color: #fff;
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
     }
 
     .progress-wrap { margin-top: 14px; }
@@ -311,74 +343,25 @@
       color: var(--muted);
       font-size: 13px;
     }
-
-    /* Preview Vektor */
-    .preview-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    @media (max-width: 680px) {
-      .preview-grid { grid-template-columns: 1fr; }
-    }
-
-    .preview-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .preview-box h3 {
-      margin: 0;
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .preview-stage {
-      min-height: 220px;
-      max-height: 360px;
-      border-radius: 8px;
-      background: repeating-conic-gradient(#1f2937 0% 25%, #111827 0% 50%) 50% / 16px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      padding: 8px;
-    }
-
-    .preview-stage img,
-    .preview-stage svg {
-      max-width: 100%;
-      max-height: 340px;
-      height: auto;
-      width: auto;
-    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/imagetracerjs@1.2.6/imagetracer_v1.2.6.min.js"></script>
 </head>
 <body>
   <div class="wrap">
     <div class="header">
       <div>
         <h1>Viren Converter</h1>
-        <p>Batch rename, PNG → JPG, &amp; Gambar/SVG → XML Alight Motion (100% lokal di browser)</p>
+        <p>Batch rename foto, PNG/JPG, &amp; Image to ZIP HD (100% lokal di browser)</p>
       </div>
       <div class="sample-pill" id="liveSample">Preview: Juriyeah - Tsaritsa 01.jpg</div>
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active" data-tab="tab-rename">Batch Rename &amp; JPG</button>
-      <button class="tab-btn" data-tab="tab-vector">Gambar → SVG → XML (AM)</button>
+      <button class="tab-btn active" data-tab="tab-rename">Batch Rename</button>
+      <button class="tab-btn" data-tab="tab-ziphd">Image to ZIP HD</button>
     </div>
 
-    <!-- TAB 1: BATCH RENAME & PNG TO JPG -->
+    <!-- TAB 1: BATCH RENAME -->
     <div id="tab-rename" class="tab-panel active">
       <div class="card">
         <div class="grid">
@@ -409,11 +392,18 @@
         </div>
 
         <div class="option-bar">
-          <label class="check">
-            <input id="pngToJpg" type="checkbox" checked />
-            <span>Konversi PNG → JPG</span>
-          </label>
-          <div class="range-box">
+          <div class="radio-group" id="fmtGroup">
+            <label class="radio-opt" id="optKeep">
+              <input type="radio" name="outputFmt" value="keep" />
+              <span>Tetap PNG / Asli</span>
+            </label>
+            <label class="radio-opt selected" id="optJpg">
+              <input type="radio" name="outputFmt" value="jpg" checked />
+              <span>Konversi ke JPG</span>
+            </label>
+          </div>
+
+          <div class="range-box" id="qualityBox">
             <span>Kualitas JPG</span>
             <input id="jpgQuality" type="range" min="0.5" max="1" step="0.02" value="0.85" />
             <strong id="qVal">0.85</strong>
@@ -456,67 +446,55 @@
       </div>
     </div>
 
-    <!-- TAB 2: GAMBAR / SVG -> XML ALIGHT MOTION -->
-    <div id="tab-vector" class="tab-panel">
+    <!-- TAB 2: IMAGE TO ZIP HD -->
+    <div id="tab-ziphd" class="tab-panel">
       <div class="card">
         <div class="grid">
           <div class="field col-6">
-            <label for="vecTitle">Judul Scene / Nama File</label>
-            <input id="vecTitle" type="text" value="Vektor_AM" placeholder="Contoh: Logo_Saya" />
+            <label for="zipName">Nama File ZIP</label>
+            <input id="zipName" type="text" value="Koleksi_HD" placeholder="Contoh: Juriyeah - Tsaritsa HD" />
           </div>
-          <div class="field col-3">
-            <label for="vecWidth">Lebar Kanvas (px)</label>
-            <input id="vecWidth" type="number" value="1080" min="100" />
-          </div>
-          <div class="field col-3">
-            <label for="vecHeight">Tinggi Kanvas (px)</label>
-            <input id="vecHeight" type="number" value="1080" min="100" />
-          </div>
-        </div>
-
-        <div class="option-bar">
-          <div class="range-box">
-            <span>Jumlah Warna</span>
-            <input id="vecColors" type="range" min="2" max="32" step="1" value="8" />
-            <strong id="vecColorsVal">8</strong>
-          </div>
-          <div class="range-box">
-            <span>Filter Noise</span>
-            <input id="vecSpeckle" type="range" min="1" max="30" step="1" value="8" />
-            <strong id="vecSpeckleVal">8</strong>
+          <div class="field col-6">
+            <label for="zipSort">Urutan File di ZIP</label>
+            <select id="zipSort">
+              <option value="name" selected>Sesuai Nama File (A–Z)</option>
+              <option value="keep">Sesuai Urutan Dipilih</option>
+            </select>
           </div>
         </div>
 
         <div class="actions">
-          <button id="pickVecImg" class="primary">1. Pilih Gambar (PNG/JPG)</button>
-          <button id="runTrace" class="success" disabled>2. Trace ke SVG</button>
-          <button id="pickSvgDirect">Atau Upload SVG Langsung</button>
-          <button id="dlSvg" disabled>Download SVG</button>
-          <button id="dlXml" class="primary" disabled>3. Convert &amp; Download XML (AM)</button>
+          <button id="pickZipImages" class="primary">Pilih Gambar HD (PNG/JPG/WebP)</button>
+          <button id="clearZipImages" class="danger" disabled>Kosongkan</button>
+          <button id="makeZipHd" class="success" disabled>Buat &amp; Download ZIP HD</button>
         </div>
 
         <div class="progress-wrap">
           <div class="progress-meta">
-            <span id="vecStatus">Pilih gambar untuk di-trace atau upload file .svg langsung.</span>
-            <span id="vecCount">0 layer</span>
+            <span id="zipStatus">Belum ada gambar dipilih. Semua file dimasukkan utuh tanpa kompresi ulang (kualitas asli).</span>
+            <span id="zipPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="zipProgressFill"></div>
           </div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="preview-grid">
-          <div class="preview-box">
-            <h3>Gambar Asli</h3>
-            <div class="preview-stage" id="origStage">
-              <span class="empty">Pilih gambar dulu</span>
-            </div>
-          </div>
-          <div class="preview-box">
-            <h3>Hasil Vektor (SVG)</h3>
-            <div class="preview-stage" id="svgStage">
-              <span class="empty">Hasil SVG akan tampil di sini</span>
-            </div>
-          </div>
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 52px;">#</th>
+                <th>Nama File</th>
+                <th style="width: 120px;">Ukuran Asli</th>
+                <th style="width: 120px;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="zipPreview">
+              <tr><td colspan="4" class="empty">Pilih gambar untuk membuat arsip ZIP kualitas HD asli.</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -536,7 +514,31 @@
     });
 
     /* =========================
-       TAB 1: BATCH RENAME & JPG
+       HELPER UMUM
+    ========================= */
+    function splitExt(filename) {
+      const idx = filename.lastIndexOf('.');
+      if (idx === -1) return { stem: filename, ext: '' };
+      return { stem: filename.slice(0, idx), ext: filename.slice(idx).toLowerCase() };
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return `${(bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 2)} ${sizes[i]}`;
+    }
+
+    function badgeClass(text) {
+      if (/selesai|masuk zip|siap hd/i.test(text)) return 'badge ok';
+      if (/proses|menunggu/i.test(text)) return 'badge warn';
+      if (/gagal/i.test(text)) return 'badge err';
+      return 'badge';
+    }
+
+    /* =========================
+       TAB 1: BATCH RENAME
     ========================= */
     let mode = null;
     let dirHandle = null;
@@ -546,8 +548,10 @@
     const startInput = document.getElementById('startNum');
     const padInput = document.getElementById('padLen');
     const sepSelect = document.getElementById('sepStyle');
-    const pngToJpgInput = document.getElementById('pngToJpg');
     const qualityInput = document.getElementById('jpgQuality');
+    const qualityBox = document.getElementById('qualityBox');
+    const optKeep = document.getElementById('optKeep');
+    const optJpg = document.getElementById('optJpg');
     const qValEl = document.getElementById('qVal');
     const liveSampleEl = document.getElementById('liveSample');
     const previewEl = document.getElementById('preview');
@@ -557,14 +561,27 @@
 
     const imgExts = ['.jpg', '.jpeg', '.png', '.webp'];
 
-    function splitExt(filename) {
-      const idx = filename.lastIndexOf('.');
-      if (idx === -1) return { stem: filename, ext: '' };
-      return { stem: filename.slice(0, idx), ext: filename.slice(idx).toLowerCase() };
+    function isConvertToJpg() {
+      const checked = document.querySelector('input[name="outputFmt"]:checked');
+      return checked ? checked.value === 'jpg' : true;
     }
 
+    function syncFormatUI() {
+      const toJpg = isConvertToJpg();
+      optKeep.classList.toggle('selected', !toJpg);
+      optJpg.classList.toggle('selected', toJpg);
+      qualityBox.classList.toggle('disabled', !toJpg);
+    }
+
+    document.querySelectorAll('input[name="outputFmt"]').forEach(r => {
+      r.addEventListener('change', () => {
+        syncFormatUI();
+        renderPreview();
+      });
+    });
+
     function getTargetExt(ext) {
-      if (pngToJpgInput.checked && ext === '.png') return '.jpg';
+      if (isConvertToJpg() && ext === '.png') return '.jpg';
       return ext || '.jpg';
     }
 
@@ -583,17 +600,12 @@
       pctEl.textContent = `${pct}%`;
     }
 
-    function badgeClass(text) {
-      if (/selesai|masuk zip/i.test(text)) return 'badge ok';
-      if (/proses|menunggu/i.test(text)) return 'badge warn';
-      if (/gagal/i.test(text)) return 'badge err';
-      return 'badge';
-    }
-
     function renderPreview(statuses = []) {
+      syncFormatUI();
       const q = Number(qualityInput.value).toFixed(2);
       qValEl.textContent = q;
-      liveSampleEl.textContent = `Preview: ${buildNewName(0, pngToJpgInput.checked ? '.png' : '.jpg')}`;
+      const sampleExt = isConvertToJpg() ? '.jpg' : '.png';
+      liveSampleEl.textContent = `Preview: ${buildNewName(0, sampleExt)}`;
 
       if (!items.length) {
         previewEl.innerHTML = '<tr><td colspan="4" class="empty">Pilih folder atau file foto untuk melihat preview.</td></tr>';
@@ -603,7 +615,7 @@
       previewEl.innerHTML = '';
       items.forEach((it, i) => {
         const nextName = buildNewName(i, it.ext);
-        const defaultLabel = (pngToJpgInput.checked && it.ext === '.png') ? 'PNG → JPG' : 'Rename';
+        const defaultLabel = (isConvertToJpg() && it.ext === '.png') ? 'PNG → JPG' : 'Tetap Asli';
         const label = statuses[i] || defaultLabel;
         const tr = document.createElement('tr');
         tr.innerHTML = `
@@ -677,13 +689,14 @@
     });
     document.getElementById('pickFiles').addEventListener('click', () => fileInput.click());
 
-    [baseInput, startInput, padInput, sepSelect, pngToJpgInput, qualityInput].forEach(el => {
+    [baseInput, startInput, padInput, sepSelect, qualityInput].forEach(el => {
       el.addEventListener('input', () => renderPreview());
       el.addEventListener('change', () => renderPreview());
     });
 
     document.getElementById('runRename').addEventListener('click', async () => {
       if (!items.length) return alert('Pilih folder atau file dulu.');
+      const toJpg = isConvertToJpg();
       const quality = parseFloat(qualityInput.value) || 0.85;
       const statuses = items.map(() => 'Menunggu');
       renderPreview(statuses);
@@ -693,7 +706,7 @@
         for (let i = 0; i < items.length; i++) {
           const it = items[i];
           const targetName = buildNewName(i, it.ext);
-          const shouldConvert = pngToJpgInput.checked && it.ext === '.png';
+          const shouldConvert = toJpg && it.ext === '.png';
           statuses[i] = 'Proses...';
           statusEl.textContent = `Memproses ${i + 1}/${items.length}...`;
           renderPreview(statuses);
@@ -736,7 +749,7 @@
         for (let i = 0; i < items.length; i++) {
           const it = items[i];
           const targetName = buildNewName(i, it.ext);
-          const shouldConvert = pngToJpgInput.checked && it.ext === '.png';
+          const shouldConvert = toJpg && it.ext === '.png';
           statuses[i] = 'Proses...';
           statusEl.textContent = `Menyiapkan ${i + 1}/${items.length}...`;
           renderPreview(statuses);
@@ -781,201 +794,127 @@
     renderPreview();
 
     /* =========================
-       TAB 2: GAMBAR -> SVG -> XML AM
+       TAB 2: IMAGE TO ZIP HD
     ========================= */
-    const vecTitleInput = document.getElementById('vecTitle');
-    const vecWidthInput = document.getElementById('vecWidth');
-    const vecHeightInput = document.getElementById('vecHeight');
-    const vecColorsInput = document.getElementById('vecColors');
-    const vecColorsVal = document.getElementById('vecColorsVal');
-    const vecSpeckleInput = document.getElementById('vecSpeckle');
-    const vecSpeckleVal = document.getElementById('vecSpeckleVal');
-    const vecStatusEl = document.getElementById('vecStatus');
-    const vecCountEl = document.getElementById('vecCount');
-    const origStage = document.getElementById('origStage');
-    const svgStage = document.getElementById('svgStage');
-    const runTraceBtn = document.getElementById('runTrace');
-    const dlSvgBtn = document.getElementById('dlSvg');
-    const dlXmlBtn = document.getElementById('dlXml');
+    let zipItems = [];
 
-    let currentImgDataUrl = null;
-    let currentSvgString = '';
+    const zipNameInput = document.getElementById('zipName');
+    const zipSortSelect = document.getElementById('zipSort');
+    const zipStatusEl = document.getElementById('zipStatus');
+    const zipPctEl = document.getElementById('zipPct');
+    const zipProgressFillEl = document.getElementById('zipProgressFill');
+    const zipPreviewEl = document.getElementById('zipPreview');
+    const clearZipBtn = document.getElementById('clearZipImages');
+    const makeZipBtn = document.getElementById('makeZipHd');
 
-    vecColorsInput.addEventListener('input', () => vecColorsVal.textContent = vecColorsInput.value);
-    vecSpeckleInput.addEventListener('input', () => vecSpeckleVal.textContent = vecSpeckleInput.value);
-
-    function applySvgString(svgstr, labelText) {
-      currentSvgString = svgstr;
-      svgStage.innerHTML = svgstr;
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(svgstr, 'image/svg+xml');
-      const pathCount = doc.querySelectorAll('path').length;
-      vecCountEl.textContent = `${pathCount} layer`;
-      vecStatusEl.textContent = labelText || 'SVG siap dikonversi ke XML!';
-      dlSvgBtn.disabled = false;
-      dlXmlBtn.disabled = false;
+    function setZipProgress(current, total) {
+      const pct = total ? Math.round((current / total) * 100) : 0;
+      zipProgressFillEl.style.width = `${pct}%`;
+      zipPctEl.textContent = `${pct}%`;
     }
 
-    // Input 1: Gambar (PNG/JPG/WebP)
-    const vecFileInput = document.createElement('input');
-    vecFileInput.type = 'file';
-    vecFileInput.accept = 'image/png,image/jpeg,image/webp';
-    document.getElementById('pickVecImg').addEventListener('click', () => vecFileInput.click());
+    function getSortedZipItems() {
+      const copy = [...zipItems];
+      if (zipSortSelect.value === 'name') {
+        copy.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      }
+      return copy;
+    }
 
-    vecFileInput.addEventListener('change', () => {
-      const file = vecFileInput.files && vecFileInput.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        currentImgDataUrl = e.target.result;
-        origStage.innerHTML = `<img src="${currentImgDataUrl}" alt="Original" />`;
-        svgStage.innerHTML = '<span class="empty">Klik "2. Trace ke SVG"</span>';
-        currentSvgString = '';
-        runTraceBtn.disabled = false;
-        dlSvgBtn.disabled = true;
-        dlXmlBtn.disabled = true;
-        vecStatusEl.textContent = `Gambar siap: ${file.name}`;
-        vecCountEl.textContent = '0 layer';
-        if (!vecTitleInput.value || vecTitleInput.value === 'Vektor_AM') {
-          vecTitleInput.value = splitExt(file.name).stem.replace(/[\\/:*?"<>|]/g, '_');
-        }
-      };
-      reader.readAsDataURL(file);
-    });
+    function renderZipPreview(statuses = []) {
+      const list = getSortedZipItems();
+      clearZipBtn.disabled = list.length === 0;
+      makeZipBtn.disabled = list.length === 0;
 
-    // Input 2: Upload file .SVG langsung
-    const svgFileInput = document.createElement('input');
-    svgFileInput.type = 'file';
-    svgFileInput.accept = '.svg,image/svg+xml';
-    document.getElementById('pickSvgDirect').addEventListener('click', () => svgFileInput.click());
-
-    svgFileInput.addEventListener('change', () => {
-      const file = svgFileInput.files && svgFileInput.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        origStage.innerHTML = '<span class="empty">Mode Upload SVG Langsung</span>';
-        runTraceBtn.disabled = true;
-        if (!vecTitleInput.value || vecTitleInput.value === 'Vektor_AM') {
-          vecTitleInput.value = splitExt(file.name).stem.replace(/[\\/:*?"<>|]/g, '_');
-        }
-        applySvgString(e.target.result, `SVG dimuat: ${file.name} (siap convert ke XML)`);
-      };
-      reader.readAsText(file, 'utf-8');
-    });
-
-    runTraceBtn.addEventListener('click', () => {
-      if (!currentImgDataUrl) return;
-      if (typeof ImageTracer === 'undefined') {
-        alert('Library ImageTracer belum selesai dimuat. Pastikan koneksi internet aktif.');
+      if (!list.length) {
+        zipPreviewEl.innerHTML = '<tr><td colspan="4" class="empty">Pilih gambar untuk membuat arsip ZIP kualitas HD asli.</td></tr>';
         return;
       }
 
-      vecStatusEl.textContent = 'Sedang memproses vektorisasi ke SVG...';
-      runTraceBtn.disabled = true;
+      zipPreviewEl.innerHTML = '';
+      list.forEach((file, i) => {
+        const label = statuses[i] || 'Siap HD';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${file.name}</td>
+          <td>${formatBytes(file.size)}</td>
+          <td><span class="${badgeClass(label)}">${label}</span></td>
+        `;
+        zipPreviewEl.appendChild(tr);
+      });
+    }
 
-      setTimeout(() => {
-        try {
-          const options = {
-            numberofcolors: parseInt(vecColorsInput.value, 10) || 8,
-            pathomit: parseInt(vecSpeckleInput.value, 10) || 8,
-            ltres: 1,
-            qtres: 1,
-            scale: 1,
-            viewbox: true
-          };
+    const zipFileInput = document.createElement('input');
+    zipFileInput.type = 'file';
+    zipFileInput.multiple = true;
+    zipFileInput.accept = 'image/png,image/jpeg,image/webp';
 
-          ImageTracer.imageToSVG(currentImgDataUrl, (svgstr) => {
-            applySvgString(svgstr, 'SVG selesai dibuat! Siap download SVG atau convert ke XML.');
-            runTraceBtn.disabled = false;
-          }, options);
-        } catch (err) {
-          vecStatusEl.textContent = 'Gagal melakukan trace gambar.';
-          runTraceBtn.disabled = false;
-        }
-      }, 50);
+    document.getElementById('pickZipImages').addEventListener('click', () => zipFileInput.click());
+
+    zipFileInput.addEventListener('change', () => {
+      const files = Array.from(zipFileInput.files || []);
+      if (!files.length) return;
+      zipItems = files;
+      const totalBytes = zipItems.reduce((sum, f) => sum + f.size, 0);
+      setZipProgress(0, zipItems.length);
+      zipStatusEl.textContent = `${zipItems.length} gambar siap (${formatBytes(totalBytes)} total, kualitas asli).`;
+      renderZipPreview();
     });
 
-    function rgbToHex(color) {
-      if (!color) return '#ffffffff';
-      if (color.startsWith('#')) {
-        if (color.length === 7) return '#ff' + color.slice(1).toLowerCase();
-        if (color.length === 4) {
-          const r = color[1], g = color[2], b = color[3];
-          return `#ff${r}${r}${g}${g}${b}${b}`.toLowerCase();
+    zipSortSelect.addEventListener('change', () => renderZipPreview());
+
+    clearZipBtn.addEventListener('click', () => {
+      zipItems = [];
+      zipFileInput.value = '';
+      setZipProgress(0, 0);
+      zipStatusEl.textContent = 'Belum ada gambar dipilih. Semua file dimasukkan utuh tanpa kompresi ulang (kualitas asli).';
+      renderZipPreview();
+    });
+
+    makeZipBtn.addEventListener('click', async () => {
+      const list = getSortedZipItems();
+      if (!list.length) return alert('Pilih gambar terlebih dahulu.');
+
+      const zipName = (zipNameInput.value.trim() || 'Koleksi_HD').replace(/[\\/:*?"<>|]/g, '_');
+      const zip = new JSZip();
+      const folder = zip.folder(zipName);
+      const statuses = list.map(() => 'Menunggu');
+      renderZipPreview(statuses);
+
+      let ok = 0;
+      for (let i = 0; i < list.length; i++) {
+        const file = list[i];
+        statuses[i] = 'Proses...';
+        zipStatusEl.textContent = `Memasukkan ${i + 1}/${list.length}: ${file.name}...`;
+        renderZipPreview(statuses);
+
+        try {
+          const buf = await file.arrayBuffer();
+          folder.file(file.name, buf);
+          statuses[i] = 'Masuk ZIP';
+          ok++;
+        } catch {
+          statuses[i] = 'Gagal';
         }
-        return color;
+        setZipProgress(i + 1, list.length);
+        renderZipPreview(statuses);
       }
-      const m = color.match(/rgb\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/i);
-      if (m) {
-        const hex = [m[1], m[2], m[3]]
-          .map(n => Math.max(0, Math.min(255, parseInt(n, 10))).toString(16).padStart(2, '0'))
-          .join('');
-        return `#ff${hex}`;
-      }
-      return '#ffffffff';
-    }
 
-    function escapeXml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&apos;');
-    }
-
-    function svgToAmXml(svgStr) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(svgStr, 'image/svg+xml');
-      const paths = doc.querySelectorAll('path');
-      const title = (vecTitleInput.value.trim() || 'Vektor_AM');
-      const width = parseInt(vecWidthInput.value, 10) || 1080;
-      const height = parseInt(vecHeightInput.value, 10) || 1080;
-
-      let xml = `<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>\n`;
-      xml += `<scene title="${escapeXml(title)}" width="${width}" height="${height}" fps="30" totalTime="5000" bgcolor="#ff000000" amver="10000">\n`;
-
-      paths.forEach((p, i) => {
-        const d = p.getAttribute('d') || '';
-        const fill = rgbToHex(p.getAttribute('fill') || '#ffffff');
-        xml += `  <shape id="${i + 1}" label="Vector_${i + 1}" startTime="0" endTime="5000" fillType="color" s=".custom">\n`;
-        xml += `    <transform>\n`;
-        xml += `      <location value="${(width / 2).toFixed(1)},${(height / 2).toFixed(1)},0.0" />\n`;
-        xml += `    </transform>\n`;
-        xml += `    <fillColor value="${fill}" />\n`;
-        xml += `    <property name="path" type="string" value="${escapeXml(d)}" />\n`;
-        xml += `  </shape>\n`;
-      });
-
-      xml += `</scene>`;
-      return xml;
-    }
-
-    function downloadText(filename, content, mime) {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
+      zipStatusEl.textContent = `Mengemas ${zipName}.zip (${ok}/${list.length} file)...`;
+      const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+      const url = URL.createObjectURL(zipBlob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = filename;
+      a.download = `${zipName}.zip`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-    }
-
-    dlSvgBtn.addEventListener('click', () => {
-      if (!currentSvgString) return;
-      const name = (vecTitleInput.value.trim() || 'Vektor_AM').replace(/[\\/:*?"<>|]/g, '_');
-      downloadText(`${name}.svg`, currentSvgString, 'image/svg+xml;charset=utf-8');
+      zipStatusEl.textContent = `Selesai! ${zipName}.zip (${ok}/${list.length} file, ${formatBytes(zipBlob.size)}) siap diunduh.`;
     });
 
-    dlXmlBtn.addEventListener('click', () => {
-      if (!currentSvgString) return;
-      const name = (vecTitleInput.value.trim() || 'Vektor_AM').replace(/[\\/:*?"<>|]/g, '_');
-      const amXml = svgToAmXml(currentSvgString);
-      downloadText(`${name}.xml`, amXml, 'application/xml;charset=utf-8');
-    });
+    renderZipPreview();
   </script>
 </body>
 </html>
