@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Viren Converter — Batch Rename, ZIP HD &amp; Image to PDF</title>
+  <title>Viren Converter — Batch Rename, ZIP HD, PDF &amp; Translate</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -70,12 +70,13 @@
     /* Tabs */
     .tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 14px;
       background: var(--card);
       padding: 6px;
       border-radius: 12px;
       border: 1px solid var(--border);
+      overflow-x: auto;
     }
 
     .tab-btn {
@@ -98,7 +99,7 @@
     }
 
     @media (max-width: 560px) {
-      .tab-btn { font-size: 12px; padding: 9px 6px; }
+      .tab-btn { font-size: 12px; padding: 9px 8px; }
     }
 
     .tab-panel { display: none; }
@@ -143,8 +144,10 @@
     }
 
     input[type="text"],
+    input[type="password"],
     input[type="number"],
-    select {
+    select,
+    textarea {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
@@ -154,9 +157,10 @@
       font-size: 14px;
       outline: none;
       transition: border-color 0.15s ease;
+      font-family: inherit;
     }
 
-    input:focus, select:focus {
+    input:focus, select:focus, textarea:focus {
       border-color: var(--accent);
     }
 
@@ -360,6 +364,28 @@
       line-height: 1.5;
     }
 
+    /* Translate Canvas */
+    .canvas-stage {
+      background: #0a0d12;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 240px;
+      overflow: auto;
+    }
+
+    #trCanvas {
+      max-width: 100%;
+      height: auto;
+      cursor: crosshair;
+      touch-action: none;
+      border-radius: 6px;
+      display: none;
+    }
+
     .footer-note {
       text-align: center;
       font-size: 12px;
@@ -375,7 +401,7 @@
     <div class="header">
       <div>
         <h1>Viren Converter</h1>
-        <p>Batch rename, Media to ZIP HD, &amp; Image to PDF (100% lokal &amp; privat di browser)</p>
+        <p>Batch rename, ZIP HD, Image to PDF &amp; Translate Komik (100% lokal &amp; privat di browser)</p>
       </div>
       <div class="sample-pill" id="liveSample">Preview: Juriyeah - Tsaritsa 01.jpg</div>
     </div>
@@ -384,6 +410,7 @@
       <button class="tab-btn active" data-tab="tab-rename">Batch Rename</button>
       <button class="tab-btn" data-tab="tab-ziphd">ZIP HD</button>
       <button class="tab-btn" data-tab="tab-pdf">Image to PDF</button>
+      <button class="tab-btn" data-tab="tab-translate">Translate Komik</button>
     </div>
 
     <!-- TAB 1: BATCH RENAME -->
@@ -571,8 +598,11 @@
             <label for="pdfSort">Urutan Halaman</label>
             <select id="pdfSort">
               <option value="name" selected>Sesuai Nama File (A–Z)</option>
-              <option value="date">Sesuai Tanggal Asli</option>
+              <option value="name_desc">Sesuai Nama File (Z–A / Terbalik)</option>
+              <option value="date">Tanggal Asli (Terlama → Terbaru)</option>
+              <option value="date_desc">Tanggal Asli (Terbaru → Terlama)</option>
               <option value="keep">Sesuai Urutan Dipilih</option>
+              <option value="keep_rev">Urutan Dipilih (Dibalik)</option>
             </select>
           </div>
         </div>
@@ -629,6 +659,61 @@
               <tr><td colspan="5" class="empty">Pilih gambar untuk digabungkan menjadi file PDF.</td></tr>
             </tbody>
           </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: TRANSLATE KOMIK (SEMI-OTOMATIS) -->
+    <div id="tab-translate" class="tab-panel">
+      <div class="card">
+        <div class="grid">
+          <div class="field col-6">
+            <label for="trApiKey">Gemini API Key (Opsional — untuk terjemah otomatis)</label>
+            <input id="trApiKey" type="password" placeholder="Kosongkan jika mau ketik terjemahan manual" />
+          </div>
+          <div class="field col-3">
+            <label for="trTargetLang">Bahasa Tujuan</label>
+            <select id="trTargetLang">
+              <option value="Indonesian" selected>Indonesia</option>
+              <option value="English">English</option>
+            </select>
+          </div>
+          <div class="field col-3">
+            <label for="trBgColor">Warna Tutup Balon</label>
+            <select id="trBgColor">
+              <option value="#ffffff" selected>Putih (Teks Hitam)</option>
+              <option value="#000000">Hitam (Teks Putih)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="option-bar">
+          <div class="range-box">
+            <span>Ukuran Font</span>
+            <input id="trFontSize" type="range" min="12" max="48" step="1" value="22" />
+            <strong id="trFontVal">22px</strong>
+          </div>
+          <label class="field" style="flex: 1; min-width: 220px; margin: 0;">
+            <input id="trManualText" type="text" placeholder="Teks manual (dipakai jika API Key kosong)" />
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="pickTrImg" class="primary">Pilih Halaman Komik</button>
+          <button id="trUndo" disabled>Undo Kotak Terakhir</button>
+          <button id="trClear" class="danger" disabled>Reset Semua</button>
+          <button id="trDownload" class="success" disabled>Download Hasil PNG</button>
+        </div>
+
+        <div class="hint-box" id="trStatus">
+          <strong>Cara pakai:</strong> Pilih 1 gambar halaman komik, lalu <strong>klik &amp; tarik kotak</strong> di atas balon dialog. Jika API Key diisi, area kotak akan otomatis diterjemahkan oleh Gemini dan langsung ditulis ke balon. Jika kosong, teks dari kolom manual akan langsung ditempelkan.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="canvas-stage" id="trStage">
+          <span class="empty" id="trEmpty">Pilih gambar komik untuk mulai menerjemahkan.</span>
+          <canvas id="trCanvas"></canvas>
         </div>
       </div>
     </div>
@@ -1114,10 +1199,17 @@
 
     function getSortedPdfItems() {
       const copy = [...pdfItems];
-      if (pdfSortSelect.value === 'name') {
+      const sort = pdfSortSelect.value;
+      if (sort === 'name') {
         copy.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-      } else if (pdfSortSelect.value === 'date') {
+      } else if (sort === 'name_desc') {
+        copy.sort((a, b) => b.name.localeCompare(a.name, undefined, { numeric: true }));
+      } else if (sort === 'date') {
         copy.sort((a, b) => (a.lastModified || 0) - (b.lastModified || 0));
+      } else if (sort === 'date_desc') {
+        copy.sort((a, b) => (b.lastModified || 0) - (a.lastModified || 0));
+      } else if (sort === 'keep_rev') {
+        copy.reverse();
       }
       return copy;
     }
@@ -1221,7 +1313,6 @@
     }
 
     function getPaperDimensionsMm(pageSize, orientation, imgW, imgH) {
-      // Semua halaman diseragamkan lebarnya (210 mm = lebar A4), tinggi mengikuti rasio asli gambar
       if (pageSize === 'fit_width') {
         const fixedW = 210;
         const scaledH = fixedW * (imgH / imgW);
@@ -1335,6 +1426,260 @@
     });
 
     renderPdfPreview();
+
+    /* =========================
+       TAB 4: TRANSLATE KOMIK
+    ========================= */
+    const trApiKeyInput = document.getElementById('trApiKey');
+    const trTargetLangSelect = document.getElementById('trTargetLang');
+    const trBgColorSelect = document.getElementById('trBgColor');
+    const trFontSizeInput = document.getElementById('trFontSize');
+    const trFontValEl = document.getElementById('trFontVal');
+    const trManualTextInput = document.getElementById('trManualText');
+    const trStatusEl = document.getElementById('trStatus');
+    const trEmptyEl = document.getElementById('trEmpty');
+    const trCanvas = document.getElementById('trCanvas');
+    const trCtx = trCanvas.getContext('2d');
+    const trUndoBtn = document.getElementById('trUndo');
+    const trClearBtn = document.getElementById('trClear');
+    const trDownloadBtn = document.getElementById('trDownload');
+
+    let trBaseImg = null;
+    let trFileName = 'komik_translated';
+    let trOverlays = [];
+    let isDrawing = false;
+    let startX = 0, startY = 0, curX = 0, curY = 0;
+
+    try {
+      const savedKey = localStorage.getItem('viren_gemini_key');
+      if (savedKey) trApiKeyInput.value = savedKey;
+    } catch {}
+    trApiKeyInput.addEventListener('change', () => {
+      try { localStorage.setItem('viren_gemini_key', trApiKeyInput.value.trim()); } catch {}
+    });
+
+    trFontSizeInput.addEventListener('input', () => {
+      trFontValEl.textContent = `${trFontSizeInput.value}px`;
+    });
+
+    const trFileInput = document.createElement('input');
+    trFileInput.type = 'file';
+    trFileInput.accept = 'image/png,image/jpeg,image/webp';
+    document.getElementById('pickTrImg').addEventListener('click', () => trFileInput.click());
+
+    trFileInput.addEventListener('change', () => {
+      const file = trFileInput.files && trFileInput.files[0];
+      if (!file) return;
+      trFileName = splitExt(file.name).stem;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          trBaseImg = img;
+          trCanvas.width = img.width;
+          trCanvas.height = img.height;
+          trOverlays = [];
+          trEmptyEl.style.display = 'none';
+          trCanvas.style.display = 'block';
+          trClearBtn.disabled = false;
+          trDownloadBtn.disabled = false;
+          trUndoBtn.disabled = true;
+          redrawTrCanvas();
+          trStatusEl.innerHTML = `<strong>Siap:</strong> ${file.name} (${img.width}×${img.height}). Klik &amp; tarik kotak pada balon dialog.`;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function wrapTextLines(ctx, text, maxWidth) {
+      const words = text.split(/\s+/);
+      const lines = [];
+      let line = '';
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line ? `${line} ${words[i]}` : words[i];
+        if (ctx.measureText(testLine).width > maxWidth && line) {
+          lines.push(line);
+          line = words[i];
+        } else {
+          line = testLine;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function redrawTrCanvas(previewRect = null) {
+      if (!trBaseImg) return;
+      trCtx.clearRect(0, 0, trCanvas.width, trCanvas.height);
+      trCtx.drawImage(trBaseImg, 0, 0);
+
+      trOverlays.forEach(ov => {
+        trCtx.fillStyle = ov.bg;
+        trCtx.fillRect(ov.x, ov.y, ov.w, ov.h);
+
+        trCtx.fillStyle = ov.bg === '#000000' ? '#ffffff' : '#111111';
+        trCtx.font = `bold ${ov.fontSize}px sans-serif`;
+        trCtx.textAlign = 'center';
+        trCtx.textBaseline = 'middle';
+
+        const pad = 6;
+        const lines = wrapTextLines(trCtx, ov.text, Math.max(10, ov.w - pad * 2));
+        const lineH = ov.fontSize * 1.2;
+        const totalH = lines.length * lineH;
+        const startYLine = ov.y + ov.h / 2 - totalH / 2 + lineH / 2;
+
+        lines.forEach((ln, idx) => {
+          trCtx.fillText(ln, ov.x + ov.w / 2, startYLine + idx * lineH);
+        });
+      });
+
+      if (previewRect) {
+        trCtx.strokeStyle = '#4f8cff';
+        trCtx.lineWidth = Math.max(2, trCanvas.width / 400);
+        trCtx.setLineDash([6, 4]);
+        trCtx.strokeRect(previewRect.x, previewRect.y, previewRect.w, previewRect.h);
+        trCtx.setLineDash([]);
+      }
+    }
+
+    function getCanvasCoords(e) {
+      const rect = trCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const scaleX = trCanvas.width / rect.width;
+      const scaleY = trCanvas.height / rect.height;
+      return {
+        x: Math.max(0, Math.min(trCanvas.width, (clientX - rect.left) * scaleX)),
+        y: Math.max(0, Math.min(trCanvas.height, (clientY - rect.top) * scaleY))
+      };
+    }
+
+    async function callGeminiTranslate(base64Img, apiKey, targetLang) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const prompt = `Read the comic speech bubble text in this image and translate it naturally into ${targetLang}. Return ONLY the translated text without quotes, notes, or explanations.`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: 'image/jpeg', data: base64Img } }
+            ]
+          }]
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+    }
+
+    function onPointerDown(e) {
+      if (!trBaseImg) return;
+      isDrawing = true;
+      const pos = getCanvasCoords(e);
+      startX = pos.x;
+      startY = pos.y;
+      curX = pos.x;
+      curY = pos.y;
+    }
+
+    function onPointerMove(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getCanvasCoords(e);
+      curX = pos.x;
+      curY = pos.y;
+      redrawTrCanvas({
+        x: Math.min(startX, curX),
+        y: Math.min(startY, curY),
+        w: Math.abs(curX - startX),
+        h: Math.abs(curY - startY)
+      });
+    }
+
+    async function onPointerUp() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      const x = Math.min(startX, curX);
+      const y = Math.min(startY, curY);
+      const w = Math.abs(curX - startX);
+      const h = Math.abs(curY - startY);
+      if (w < 16 || h < 16) {
+        redrawTrCanvas();
+        return;
+      }
+
+      const apiKey = trApiKeyInput.value.trim();
+      const bg = trBgColorSelect.value;
+      const fontSize = parseInt(trFontSizeInput.value, 10) || 22;
+      let text = trManualTextInput.value.trim();
+
+      if (apiKey) {
+        trStatusEl.innerHTML = '<strong>Menerjemahkan...</strong> Memanggil Gemini API untuk membaca balon dialog.';
+        try {
+          const cropCanvas = document.createElement('canvas');
+          cropCanvas.width = w;
+          cropCanvas.height = h;
+          cropCanvas.getContext('2d').drawImage(trBaseImg, x, y, w, h, 0, 0, w, h);
+          const b64 = cropCanvas.toDataURL('image/jpeg', 0.92).split(',')[1];
+          const translated = await callGeminiTranslate(b64, apiKey, trTargetLangSelect.value);
+          if (translated) text = translated;
+          trStatusEl.innerHTML = `<strong>Berhasil:</strong> "${text}"`;
+        } catch (err) {
+          trStatusEl.innerHTML = `<strong>Gagal API:</strong> Pastikan Gemini API Key valid. (${err.message})`;
+          redrawTrCanvas();
+          return;
+        }
+      } else if (!text) {
+        text = prompt('Masukkan teks terjemahan untuk balon ini:') || '';
+        if (!text.trim()) {
+          redrawTrCanvas();
+          return;
+        }
+      }
+
+      trOverlays.push({ x, y, w, h, bg, fontSize, text });
+      trUndoBtn.disabled = false;
+      redrawTrCanvas();
+    }
+
+    trCanvas.addEventListener('mousedown', onPointerDown);
+    trCanvas.addEventListener('mousemove', onPointerMove);
+    window.addEventListener('mouseup', onPointerUp);
+    trCanvas.addEventListener('touchstart', onPointerDown, { passive: false });
+    trCanvas.addEventListener('touchmove', onPointerMove, { passive: false });
+    window.addEventListener('touchend', onPointerUp);
+
+    trUndoBtn.addEventListener('click', () => {
+      if (!trOverlays.length) return;
+      trOverlays.pop();
+      trUndoBtn.disabled = trOverlays.length === 0;
+      redrawTrCanvas();
+    });
+
+    trClearBtn.addEventListener('click', () => {
+      trOverlays = [];
+      trUndoBtn.disabled = true;
+      redrawTrCanvas();
+      trStatusEl.innerHTML = 'Semua kotak terjemahan direset.';
+    });
+
+    trDownloadBtn.addEventListener('click', () => {
+      if (!trBaseImg) return;
+      redrawTrCanvas();
+      trCanvas.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${trFileName}_ID.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }, 'image/png');
+    });
   </script>
 </body>
 </html>
