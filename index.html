@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Viren Converter — Batch Rename &amp; Media to ZIP HD</title>
+  <title>Viren Converter — Batch Rename, ZIP HD &amp; Image to PDF</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -30,7 +30,7 @@
     }
 
     .wrap {
-      max-width: 880px;
+      max-width: 900px;
       margin: 0 auto;
     }
 
@@ -80,7 +80,7 @@
 
     .tab-btn {
       flex: 1;
-      padding: 10px 12px;
+      padding: 10px 10px;
       border-radius: 8px;
       border: none;
       background: transparent;
@@ -89,11 +89,16 @@
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
 
     .tab-btn.active {
       background: var(--accent);
       color: #fff;
+    }
+
+    @media (max-width: 560px) {
+      .tab-btn { font-size: 12px; padding: 9px 6px; }
     }
 
     .tab-panel { display: none; }
@@ -354,22 +359,31 @@
       font-size: 12px;
       line-height: 1.5;
     }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 </head>
 <body>
   <div class="wrap">
     <div class="header">
       <div>
         <h1>Viren Converter</h1>
-        <p>Batch rename foto, PNG/JPG, &amp; Media to ZIP HD (tanggal asli tetap tersimpan)</p>
+        <p>Batch rename, Media to ZIP HD, &amp; Image to PDF (100% lokal &amp; privat di browser)</p>
       </div>
       <div class="sample-pill" id="liveSample">Preview: Juriyeah - Tsaritsa 01.jpg</div>
     </div>
 
     <div class="tabs">
       <button class="tab-btn active" data-tab="tab-rename">Batch Rename</button>
-      <button class="tab-btn" data-tab="tab-ziphd">Image / Video to ZIP HD</button>
+      <button class="tab-btn" data-tab="tab-ziphd">ZIP HD</button>
+      <button class="tab-btn" data-tab="tab-pdf">Image to PDF</button>
     </div>
 
     <!-- TAB 1: BATCH RENAME -->
@@ -515,6 +529,111 @@
         </div>
       </div>
     </div>
+
+    <!-- TAB 3: IMAGE TO PDF -->
+    <div id="tab-pdf" class="tab-panel">
+      <div class="card">
+        <div class="grid">
+          <div class="field col-4">
+            <label for="pdfName">Nama File PDF</label>
+            <input id="pdfName" type="text" value="Dokumen_Viren" placeholder="Contoh: Scan_KTP" />
+          </div>
+          <div class="field col-4">
+            <label for="pdfPageSize">Ukuran Kertas</label>
+            <select id="pdfPageSize">
+              <option value="a4" selected>A4 (210 × 297 mm)</option>
+              <option value="f4">F4 / Folio (215 × 330 mm)</option>
+              <option value="letter">Letter (216 × 279 mm)</option>
+              <option value="fit">Fit to Image (Ikuti Foto)</option>
+            </select>
+          </div>
+          <div class="field col-4">
+            <label for="pdfOrientation">Orientasi</label>
+            <select id="pdfOrientation">
+              <option value="auto" selected>Otomatis (Ikuti Foto)</option>
+              <option value="p">Portrait (Berdiri)</option>
+              <option value="l">Landscape (Miring)</option>
+            </select>
+          </div>
+
+          <div class="field col-4">
+            <label for="pdfFitMode">Mode Fit Gambar</label>
+            <select id="pdfFitMode">
+              <option value="contain" selected>Utuh (Contain)</option>
+              <option value="cover">Full Halaman (Cover)</option>
+            </select>
+          </div>
+          <div class="field col-4">
+            <label for="pdfMargin">Margin Tepi (mm)</label>
+            <input id="pdfMargin" type="number" value="0" min="0" max="30" step="1" />
+          </div>
+          <div class="field col-4">
+            <label for="pdfSort">Urutan Halaman</label>
+            <select id="pdfSort">
+              <option value="name" selected>Sesuai Nama File (A–Z)</option>
+              <option value="date">Sesuai Tanggal Asli</option>
+              <option value="keep">Sesuai Urutan Dipilih</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="option-bar">
+          <div class="radio-group" id="pdfQualGroup">
+            <label class="radio-opt" id="optPdfHd">
+              <input type="radio" name="pdfMode" value="hd" />
+              <span>HD / Asli</span>
+            </label>
+            <label class="radio-opt selected" id="optPdfCompress">
+              <input type="radio" name="pdfMode" value="compress" checked />
+              <span>Kompres (Ringan)</span>
+            </label>
+          </div>
+
+          <div class="range-box" id="pdfQualityBox">
+            <span>Kualitas Kompres</span>
+            <input id="pdfQuality" type="range" min="0.4" max="0.98" step="0.02" value="0.78" />
+            <strong id="pdfQVal">0.78</strong>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="pickPdfImages" class="primary">Pilih Gambar (PNG/JPG/WebP)</button>
+          <button id="clearPdfImages" class="danger" disabled>Kosongkan</button>
+          <button id="makePdf" class="success" disabled>Buat &amp; Download PDF</button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="pdfStatus">Belum ada gambar dipilih.</span>
+            <span id="pdfPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="pdfProgressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 52px;">Hal.</th>
+                <th>Nama File</th>
+                <th style="width: 145px;">Tanggal Asli</th>
+                <th style="width: 100px;">Ukuran</th>
+                <th style="width: 105px;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="pdfPreview">
+              <tr><td colspan="5" class="empty">Pilih gambar untuk digabungkan menjadi file PDF.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">Semua file diproses 100% lokal di perangkat Anda dan tidak pernah diunggah ke server.</div>
   </div>
 
   <script>
@@ -555,7 +674,7 @@
     }
 
     function badgeClass(text) {
-      if (/selesai|masuk zip|siap hd/i.test(text)) return 'badge ok';
+      if (/selesai|masuk zip|siap|ok/i.test(text)) return 'badge ok';
       if (/proses|menunggu/i.test(text)) return 'badge warn';
       if (/gagal/i.test(text)) return 'badge err';
       return 'badge';
@@ -944,6 +1063,276 @@
     });
 
     renderZipPreview();
+
+    /* =========================
+       TAB 3: IMAGE TO PDF
+    ========================= */
+    let pdfItems = [];
+
+    const pdfNameInput = document.getElementById('pdfName');
+    const pdfPageSizeSelect = document.getElementById('pdfPageSize');
+    const pdfOrientationSelect = document.getElementById('pdfOrientation');
+    const pdfFitModeSelect = document.getElementById('pdfFitMode');
+    const pdfMarginInput = document.getElementById('pdfMargin');
+    const pdfSortSelect = document.getElementById('pdfSort');
+    const pdfQualityInput = document.getElementById('pdfQuality');
+    const pdfQValEl = document.getElementById('pdfQVal');
+    const pdfQualityBox = document.getElementById('pdfQualityBox');
+    const optPdfHd = document.getElementById('optPdfHd');
+    const optPdfCompress = document.getElementById('optPdfCompress');
+    const pdfStatusEl = document.getElementById('pdfStatus');
+    const pdfPctEl = document.getElementById('pdfPct');
+    const pdfProgressFillEl = document.getElementById('pdfProgressFill');
+    const pdfPreviewEl = document.getElementById('pdfPreview');
+    const clearPdfBtn = document.getElementById('clearPdfImages');
+    const makePdfBtn = document.getElementById('makePdf');
+
+    function isPdfCompress() {
+      const checked = document.querySelector('input[name="pdfMode"]:checked');
+      return checked ? checked.value === 'compress' : true;
+    }
+
+    function syncPdfModeUI() {
+      const compress = isPdfCompress();
+      optPdfHd.classList.toggle('selected', !compress);
+      optPdfCompress.classList.toggle('selected', compress);
+      pdfQualityBox.classList.toggle('disabled', !compress);
+      pdfQValEl.textContent = Number(pdfQualityInput.value).toFixed(2);
+    }
+
+    document.querySelectorAll('input[name="pdfMode"]').forEach(r => {
+      r.addEventListener('change', syncPdfModeUI);
+    });
+    pdfQualityInput.addEventListener('input', syncPdfModeUI);
+    syncPdfModeUI();
+
+    function setPdfProgress(current, total) {
+      const pct = total ? Math.round((current / total) * 100) : 0;
+      pdfProgressFillEl.style.width = `${pct}%`;
+      pdfPctEl.textContent = `${pct}%`;
+    }
+
+    function getSortedPdfItems() {
+      const copy = [...pdfItems];
+      if (pdfSortSelect.value === 'name') {
+        copy.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      } else if (pdfSortSelect.value === 'date') {
+        copy.sort((a, b) => (a.lastModified || 0) - (b.lastModified || 0));
+      }
+      return copy;
+    }
+
+    function renderPdfPreview(statuses = []) {
+      const list = getSortedPdfItems();
+      clearPdfBtn.disabled = list.length === 0;
+      makePdfBtn.disabled = list.length === 0;
+
+      if (!list.length) {
+        pdfPreviewEl.innerHTML = '<tr><td colspan="5" class="empty">Pilih gambar untuk digabungkan menjadi file PDF.</td></tr>';
+        return;
+      }
+
+      pdfPreviewEl.innerHTML = '';
+      list.forEach((file, i) => {
+        const label = statuses[i] || 'Siap';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${file.name}</td>
+          <td>${formatDate(file.lastModified)}</td>
+          <td>${formatBytes(file.size)}</td>
+          <td><span class="${badgeClass(label)}">${label}</span></td>
+        `;
+        pdfPreviewEl.appendChild(tr);
+      });
+    }
+
+    const pdfFileInput = document.createElement('input');
+    pdfFileInput.type = 'file';
+    pdfFileInput.multiple = true;
+    pdfFileInput.accept = 'image/png,image/jpeg,image/webp';
+
+    document.getElementById('pickPdfImages').addEventListener('click', () => pdfFileInput.click());
+
+    pdfFileInput.addEventListener('change', () => {
+      const files = Array.from(pdfFileInput.files || []);
+      if (!files.length) return;
+      pdfItems = files;
+      const totalBytes = pdfItems.reduce((sum, f) => sum + f.size, 0);
+      setPdfProgress(0, pdfItems.length);
+      pdfStatusEl.textContent = `${pdfItems.length} gambar siap (${formatBytes(totalBytes)} total).`;
+      renderPdfPreview();
+    });
+
+    pdfSortSelect.addEventListener('change', () => renderPdfPreview());
+
+    clearPdfBtn.addEventListener('click', () => {
+      pdfItems = [];
+      pdfFileInput.value = '';
+      setPdfProgress(0, 0);
+      pdfStatusEl.textContent = 'Belum ada gambar dipilih.';
+      renderPdfPreview();
+    });
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadImageData(file, compress, quality) {
+      return new Promise(async (resolve, reject) => {
+        try {
+          const bitmap = await createImageBitmap(file);
+          const w = bitmap.width;
+          const h = bitmap.height;
+
+          if (!compress && (file.type === 'image/jpeg' || file.type === 'image/png')) {
+            const dataUrl = await readFileAsDataURL(file);
+            bitmap.close();
+            return resolve({
+              dataUrl,
+              format: file.type === 'image/png' ? 'PNG' : 'JPEG',
+              width: w,
+              height: h
+            });
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(bitmap, 0, 0);
+          bitmap.close();
+
+          const dataUrl = canvas.toDataURL('image/jpeg', compress ? quality : 0.98);
+          canvas.width = 0;
+          canvas.height = 0;
+          resolve({ dataUrl, format: 'JPEG', width: w, height: h });
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function getPaperDimensionsMm(pageSize, orientation, imgW, imgH) {
+      if (pageSize === 'fit') {
+        const pxToMm = 25.4 / 96;
+        return { w: imgW * pxToMm, h: imgH * pxToMm, orient: imgW >= imgH ? 'l' : 'p' };
+      }
+
+      const sizes = {
+        a4: [210, 297],
+        f4: [215, 330],
+        letter: [215.9, 279.4]
+      };
+      const base = sizes[pageSize] || sizes.a4;
+      let orient = orientation;
+      if (orient === 'auto') orient = imgW > imgH ? 'l' : 'p';
+
+      return {
+        w: orient === 'l' ? base[1] : base[0],
+        h: orient === 'l' ? base[0] : base[1],
+        orient
+      };
+    }
+
+    makePdfBtn.addEventListener('click', async () => {
+      const list = getSortedPdfItems();
+      if (!list.length) return alert('Pilih gambar terlebih dahulu.');
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        return alert('Library jsPDF gagal dimuat. Pastikan koneksi internet aktif saat membuka halaman.');
+      }
+
+      const { jsPDF } = window.jspdf;
+      const pdfName = (pdfNameInput.value.trim() || 'Dokumen_Viren').replace(/[\\/:*?"<>|]/g, '_');
+      const pageSize = pdfPageSizeSelect.value;
+      const orientation = pdfOrientationSelect.value;
+      const fitMode = pdfFitModeSelect.value;
+      const margin = Math.max(0, Math.min(30, parseFloat(pdfMarginInput.value) || 0));
+      const compress = isPdfCompress();
+      const quality = parseFloat(pdfQualityInput.value) || 0.78;
+
+      const statuses = list.map(() => 'Menunggu');
+      renderPdfPreview(statuses);
+
+      let doc = null;
+      let ok = 0;
+
+      for (let i = 0; i < list.length; i++) {
+        const file = list[i];
+        statuses[i] = 'Proses...';
+        pdfStatusEl.textContent = `Memproses halaman ${i + 1}/${list.length}: ${file.name}...`;
+        renderPdfPreview(statuses);
+
+        try {
+          const img = await loadImageData(file, compress, quality);
+          const page = getPaperDimensionsMm(pageSize, orientation, img.width, img.height);
+
+          if (!doc) {
+            doc = new jsPDF({ orientation: page.orient, unit: 'mm', format: [page.w, page.h] });
+          } else {
+            doc.addPage([page.w, page.h], page.orient);
+          }
+
+          if (pageSize === 'fit') {
+            doc.addImage(img.dataUrl, img.format, 0, 0, page.w, page.h, undefined, compress ? 'FAST' : 'NONE');
+          } else {
+            const availW = Math.max(1, page.w - margin * 2);
+            const availH = Math.max(1, page.h - margin * 2);
+            const imgRatio = img.width / img.height;
+            const pageRatio = availW / availH;
+
+            let drawW, drawH;
+            if (fitMode === 'cover') {
+              if (imgRatio > pageRatio) {
+                drawH = availH;
+                drawW = availH * imgRatio;
+              } else {
+                drawW = availW;
+                drawH = availW / imgRatio;
+              }
+            } else {
+              if (imgRatio > pageRatio) {
+                drawW = availW;
+                drawH = availW / imgRatio;
+              } else {
+                drawH = availH;
+                drawW = availH * imgRatio;
+              }
+            }
+
+            const x = margin + (availW - drawW) / 2;
+            const y = margin + (availH - drawH) / 2;
+            doc.addImage(img.dataUrl, img.format, x, y, drawW, drawH, undefined, compress ? 'FAST' : 'NONE');
+          }
+
+          statuses[i] = 'OK';
+          ok++;
+        } catch {
+          statuses[i] = 'Gagal';
+        }
+
+        setPdfProgress(i + 1, list.length);
+        renderPdfPreview(statuses);
+        await new Promise(r => setTimeout(r, 20));
+      }
+
+      if (doc && ok > 0) {
+        pdfStatusEl.textContent = `Menyimpan ${pdfName}.pdf (${ok}/${list.length} halaman)...`;
+        doc.save(`${pdfName}.pdf`);
+        pdfStatusEl.textContent = `Selesai! ${pdfName}.pdf (${ok}/${list.length} halaman) berhasil diunduh.`;
+      } else {
+        pdfStatusEl.textContent = 'Gagal membuat PDF.';
+      }
+    });
+
+    renderPdfPreview();
   </script>
 </body>
 </html>
