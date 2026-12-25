@@ -568,7 +568,7 @@
           <div class="field col-4">
             <label for="pdfPageSize">Ukuran Kertas</label>
             <select id="pdfPageSize">
-              <option value="long_strip" selected>1 Halaman Panjang (Auto-Split / Tanpa Celah)</option>
+              <option value="long_strip" selected>1 Halaman Panjang (Auto-Split / Celah Tipis)</option>
               <option value="fit_width">Full Lebar Seragam (Per Halaman)</option>
               <option value="a4">A4 (210 × 297 mm)</option>
               <option value="f4">F4 / Folio (215 × 330 mm)</option>
@@ -584,18 +584,22 @@
             </select>
           </div>
 
-          <div class="field col-4">
+          <div class="field col-3">
             <label for="pdfFitMode">Mode Fit Gambar</label>
             <select id="pdfFitMode">
               <option value="contain" selected>Utuh (Contain)</option>
               <option value="cover">Full Halaman (Cover)</option>
             </select>
           </div>
-          <div class="field col-4">
+          <div class="field col-3">
+            <label for="pdfGapMm">Celah Hitam Tipis (mm)</label>
+            <input id="pdfGapMm" type="number" value="1.5" min="0" max="10" step="0.5" />
+          </div>
+          <div class="field col-3">
             <label for="pdfMargin">Margin Tepi (mm)</label>
             <input id="pdfMargin" type="number" value="0" min="0" max="30" step="1" />
           </div>
-          <div class="field col-4">
+          <div class="field col-3">
             <label for="pdfSort">Urutan Halaman</label>
             <select id="pdfSort">
               <option value="name" selected>Sesuai Nama File (A–Z)</option>
@@ -1159,6 +1163,7 @@
     const pdfPageSizeSelect = document.getElementById('pdfPageSize');
     const pdfOrientationSelect = document.getElementById('pdfOrientation');
     const pdfFitModeSelect = document.getElementById('pdfFitMode');
+    const pdfGapMmInput = document.getElementById('pdfGapMm');
     const pdfMarginInput = document.getElementById('pdfMargin');
     const pdfSortSelect = document.getElementById('pdfSort');
     const pdfQualityInput = document.getElementById('pdfQuality');
@@ -1348,6 +1353,7 @@
       const pageSize = pdfPageSizeSelect.value;
       const orientation = pdfOrientationSelect.value;
       const fitMode = pdfFitModeSelect.value;
+      const gapMm = Math.max(0, Math.min(10, parseFloat(pdfGapMmInput.value) || 0));
       const margin = Math.max(0, Math.min(30, parseFloat(pdfMarginInput.value) || 0));
       const compress = isPdfCompress();
       const quality = parseFloat(pdfQualityInput.value) || 0.78;
@@ -1372,14 +1378,15 @@
           try {
             const img = await loadImageData(file, compress, quality);
             const scaledH = fixedW * (img.height / img.width);
+            const extraGap = currentPage.imgs.length > 0 ? gapMm : 0;
 
-            if (currentPage.imgs.length > 0 && currentPage.totalH + scaledH > MAX_PAGE_H) {
+            if (currentPage.imgs.length > 0 && currentPage.totalH + extraGap + scaledH > MAX_PAGE_H) {
               pages.push(currentPage);
               currentPage = { imgs: [], totalH: 0 };
             }
 
             currentPage.imgs.push({ img, h: scaledH });
-            currentPage.totalH += scaledH;
+            currentPage.totalH += (currentPage.imgs.length > 1 ? gapMm : 0) + scaledH;
             statuses[i] = 'OK';
             ok++;
           } catch {
@@ -1395,7 +1402,7 @@
         }
 
         if (pages.length > 0) {
-          pdfStatusEl.textContent = `Menyusun ${ok} gambar ke dalam ${pages.length} halaman panjang...`;
+          pdfStatusEl.textContent = `Menyusun ${ok} gambar ke dalam ${pages.length} halaman panjang (celah ${gapMm} mm)...`;
           pages.forEach((pg, idx) => {
             if (idx === 0) {
               doc = new jsPDF({
@@ -1405,6 +1412,11 @@
               });
             } else {
               doc.addPage([fixedW, pg.totalH], pg.totalH >= fixedW ? 'p' : 'l');
+            }
+
+            if (gapMm > 0) {
+              doc.setFillColor(0, 0, 0);
+              doc.rect(0, 0, fixedW, pg.totalH, 'F');
             }
 
             let curY = 0;
@@ -1419,11 +1431,11 @@
                 undefined,
                 compress ? 'FAST' : 'NONE'
               );
-              curY += item.h;
+              curY += item.h + gapMm;
             }
           });
           doc.save(`${pdfName}.pdf`);
-          pdfStatusEl.textContent = `Selesai! ${pdfName}.pdf (${ok}/${list.length} gambar dalam ${pages.length} halaman panjang) berhasil diunduh.`;
+          pdfStatusEl.textContent = `Selesai! ${pdfName}.pdf (${ok}/${list.length} gambar, ${pages.length} halaman panjang, celah ${gapMm} mm) berhasil diunduh.`;
         } else {
           pdfStatusEl.textContent = 'Gagal membuat PDF.';
         }
