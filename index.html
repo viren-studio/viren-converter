@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Viren Converter — Batch Rename &amp; Image to ZIP HD</title>
+  <title>Viren Converter — Batch Rename &amp; Media to ZIP HD</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -343,6 +343,17 @@
       color: var(--muted);
       font-size: 13px;
     }
+
+    .hint-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(79, 140, 255, 0.08);
+      border: 1px solid rgba(79, 140, 255, 0.25);
+      color: #cbd5e1;
+      font-size: 12px;
+      line-height: 1.5;
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 </head>
@@ -351,14 +362,14 @@
     <div class="header">
       <div>
         <h1>Viren Converter</h1>
-        <p>Batch rename foto, PNG/JPG, &amp; Image to ZIP HD (100% lokal di browser)</p>
+        <p>Batch rename foto, PNG/JPG, &amp; Media to ZIP HD (tanggal asli tetap tersimpan)</p>
       </div>
       <div class="sample-pill" id="liveSample">Preview: Juriyeah - Tsaritsa 01.jpg</div>
     </div>
 
     <div class="tabs">
       <button class="tab-btn active" data-tab="tab-rename">Batch Rename</button>
-      <button class="tab-btn" data-tab="tab-ziphd">Image to ZIP HD</button>
+      <button class="tab-btn" data-tab="tab-ziphd">Image / Video to ZIP HD</button>
     </div>
 
     <!-- TAB 1: BATCH RENAME -->
@@ -446,32 +457,37 @@
       </div>
     </div>
 
-    <!-- TAB 2: IMAGE TO ZIP HD -->
+    <!-- TAB 2: IMAGE / VIDEO TO ZIP HD -->
     <div id="tab-ziphd" class="tab-panel">
       <div class="card">
         <div class="grid">
           <div class="field col-6">
             <label for="zipName">Nama File ZIP</label>
-            <input id="zipName" type="text" value="Koleksi_HD" placeholder="Contoh: Juriyeah - Tsaritsa HD" />
+            <input id="zipName" type="text" value="Koleksi_HD" placeholder="Contoh: Backup Foto Video" />
           </div>
           <div class="field col-6">
             <label for="zipSort">Urutan File di ZIP</label>
             <select id="zipSort">
               <option value="name" selected>Sesuai Nama File (A–Z)</option>
+              <option value="date">Sesuai Tanggal Asli (Terlama → Terbaru)</option>
               <option value="keep">Sesuai Urutan Dipilih</option>
             </select>
           </div>
         </div>
 
         <div class="actions">
-          <button id="pickZipImages" class="primary">Pilih Gambar HD (PNG/JPG/WebP)</button>
+          <button id="pickZipImages" class="primary">Pilih Foto / Video HD</button>
           <button id="clearZipImages" class="danger" disabled>Kosongkan</button>
           <button id="makeZipHd" class="success" disabled>Buat &amp; Download ZIP HD</button>
         </div>
 
+        <div class="hint-box">
+          <strong>Info Tanggal &amp; GDrive:</strong> Semua file disimpan utuh tanpa kompresi ulang (mode <code>STORE</code>) dan menyertakan <strong>tanggal asli file</strong> (<code>lastModified</code>). Saat nanti diunduh dari Google Drive, ekstrak memakai <strong>ZArchiver</strong> (HP) atau <strong>7-Zip / WinRAR</strong> (PC) agar tanggal filenya tetap sama seperti aslinya.
+        </div>
+
         <div class="progress-wrap">
           <div class="progress-meta">
-            <span id="zipStatus">Belum ada gambar dipilih. Semua file dimasukkan utuh tanpa kompresi ulang (kualitas asli).</span>
+            <span id="zipStatus">Belum ada file dipilih.</span>
             <span id="zipPct">0%</span>
           </div>
           <div class="progress-track">
@@ -487,12 +503,13 @@
               <tr>
                 <th style="width: 52px;">#</th>
                 <th>Nama File</th>
-                <th style="width: 120px;">Ukuran Asli</th>
-                <th style="width: 120px;">Status</th>
+                <th style="width: 145px;">Tanggal Asli</th>
+                <th style="width: 100px;">Ukuran</th>
+                <th style="width: 105px;">Status</th>
               </tr>
             </thead>
             <tbody id="zipPreview">
-              <tr><td colspan="4" class="empty">Pilih gambar untuk membuat arsip ZIP kualitas HD asli.</td></tr>
+              <tr><td colspan="5" class="empty">Pilih foto atau video untuk membuat arsip ZIP kualitas HD asli.</td></tr>
             </tbody>
           </table>
         </div>
@@ -528,6 +545,13 @@
       const sizes = ['B', 'KB', 'MB', 'GB'];
       const i = Math.floor(Math.log(bytes) / Math.log(k));
       return `${(bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 2)} ${sizes[i]}`;
+    }
+
+    function formatDate(ts) {
+      if (!ts) return '-';
+      const d = new Date(ts);
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
     function badgeClass(text) {
@@ -766,7 +790,8 @@
               }
             }
             const buf = await outBlob.arrayBuffer();
-            folder.file(finalName, buf);
+            const originalDate = it.file.lastModified ? new Date(it.file.lastModified) : new Date();
+            folder.file(finalName, buf, { date: originalDate });
             statuses[i] = 'Masuk ZIP';
             ok++;
           } catch {
@@ -794,7 +819,7 @@
     renderPreview();
 
     /* =========================
-       TAB 2: IMAGE TO ZIP HD
+       TAB 2: IMAGE / VIDEO TO ZIP HD
     ========================= */
     let zipItems = [];
 
@@ -817,6 +842,8 @@
       const copy = [...zipItems];
       if (zipSortSelect.value === 'name') {
         copy.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      } else if (zipSortSelect.value === 'date') {
+        copy.sort((a, b) => (a.lastModified || 0) - (b.lastModified || 0));
       }
       return copy;
     }
@@ -827,7 +854,7 @@
       makeZipBtn.disabled = list.length === 0;
 
       if (!list.length) {
-        zipPreviewEl.innerHTML = '<tr><td colspan="4" class="empty">Pilih gambar untuk membuat arsip ZIP kualitas HD asli.</td></tr>';
+        zipPreviewEl.innerHTML = '<tr><td colspan="5" class="empty">Pilih foto atau video untuk membuat arsip ZIP kualitas HD asli.</td></tr>';
         return;
       }
 
@@ -838,6 +865,7 @@
         tr.innerHTML = `
           <td>${i + 1}</td>
           <td>${file.name}</td>
+          <td>${formatDate(file.lastModified)}</td>
           <td>${formatBytes(file.size)}</td>
           <td><span class="${badgeClass(label)}">${label}</span></td>
         `;
@@ -848,7 +876,7 @@
     const zipFileInput = document.createElement('input');
     zipFileInput.type = 'file';
     zipFileInput.multiple = true;
-    zipFileInput.accept = 'image/png,image/jpeg,image/webp';
+    zipFileInput.accept = 'image/*,video/*';
 
     document.getElementById('pickZipImages').addEventListener('click', () => zipFileInput.click());
 
@@ -858,7 +886,7 @@
       zipItems = files;
       const totalBytes = zipItems.reduce((sum, f) => sum + f.size, 0);
       setZipProgress(0, zipItems.length);
-      zipStatusEl.textContent = `${zipItems.length} gambar siap (${formatBytes(totalBytes)} total, kualitas asli).`;
+      zipStatusEl.textContent = `${zipItems.length} file siap (${formatBytes(totalBytes)} total, kualitas & tanggal asli).`;
       renderZipPreview();
     });
 
@@ -868,13 +896,13 @@
       zipItems = [];
       zipFileInput.value = '';
       setZipProgress(0, 0);
-      zipStatusEl.textContent = 'Belum ada gambar dipilih. Semua file dimasukkan utuh tanpa kompresi ulang (kualitas asli).';
+      zipStatusEl.textContent = 'Belum ada file dipilih.';
       renderZipPreview();
     });
 
     makeZipBtn.addEventListener('click', async () => {
       const list = getSortedZipItems();
-      if (!list.length) return alert('Pilih gambar terlebih dahulu.');
+      if (!list.length) return alert('Pilih foto atau video terlebih dahulu.');
 
       const zipName = (zipNameInput.value.trim() || 'Koleksi_HD').replace(/[\\/:*?"<>|]/g, '_');
       const zip = new JSZip();
@@ -891,7 +919,8 @@
 
         try {
           const buf = await file.arrayBuffer();
-          folder.file(file.name, buf);
+          const originalDate = file.lastModified ? new Date(file.lastModified) : new Date();
+          folder.file(file.name, buf, { date: originalDate });
           statuses[i] = 'Masuk ZIP';
           ok++;
         } catch {
