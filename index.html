@@ -568,7 +568,8 @@
           <div class="field col-4">
             <label for="pdfPageSize">Ukuran Kertas</label>
             <select id="pdfPageSize">
-              <option value="fit_width" selected>Full Lebar Seragam (Rapi / Komik)</option>
+              <option value="long_strip" selected>1 Halaman Panjang (Tanpa Celah / Webtoon)</option>
+              <option value="fit_width">Full Lebar Seragam (Per Halaman)</option>
               <option value="a4">A4 (210 × 297 mm)</option>
               <option value="f4">F4 / Folio (215 × 330 mm)</option>
               <option value="letter">Letter (216 × 279 mm)</option>
@@ -1357,6 +1358,62 @@
       let doc = null;
       let ok = 0;
 
+      // MODE BARU: 1 Halaman Panjang (Tanpa Celah Putih / Hitam)
+      if (pageSize === 'long_strip') {
+        const fixedW = 210;
+        const loaded = [];
+        let totalH = 0;
+
+        for (let i = 0; i < list.length; i++) {
+          const file = list[i];
+          statuses[i] = 'Membaca...';
+          pdfStatusEl.textContent = `Membaca & menyusun ${i + 1}/${list.length}: ${file.name}...`;
+          renderPdfPreview(statuses);
+          try {
+            const img = await loadImageData(file, compress, quality);
+            const scaledH = fixedW * (img.height / img.width);
+            loaded.push({ img, h: scaledH, idx: i });
+            totalH += scaledH;
+            statuses[i] = 'OK';
+            ok++;
+          } catch {
+            statuses[i] = 'Gagal';
+          }
+          setPdfProgress(i + 1, list.length);
+          renderPdfPreview(statuses);
+          await new Promise(r => setTimeout(r, 10));
+        }
+
+        if (loaded.length > 0) {
+          pdfStatusEl.textContent = `Menggabungkan ${loaded.length} gambar menjadi 1 halaman panjang...`;
+          doc = new jsPDF({
+            orientation: totalH >= fixedW ? 'p' : 'l',
+            unit: 'mm',
+            format: [fixedW, totalH]
+          });
+          let curY = 0;
+          for (const item of loaded) {
+            doc.addImage(
+              item.img.dataUrl,
+              item.img.format,
+              0,
+              curY,
+              fixedW,
+              item.h,
+              undefined,
+              compress ? 'FAST' : 'NONE'
+            );
+            curY += item.h;
+          }
+          doc.save(`${pdfName}.pdf`);
+          pdfStatusEl.textContent = `Selesai! ${pdfName}.pdf (1 halaman panjang, ${ok}/${list.length} gambar) tanpa celah berhasil diunduh.`;
+        } else {
+          pdfStatusEl.textContent = 'Gagal membuat PDF.';
+        }
+        return;
+      }
+
+      // MODE PER HALAMAN (Fit Width Seragam / A4 / F4 / Letter)
       for (let i = 0; i < list.length; i++) {
         const file = list[i];
         statuses[i] = 'Proses...';
