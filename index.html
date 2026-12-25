@@ -1358,7 +1358,6 @@
       let doc = null;
       let ok = 0;
 
-      // MODE BARU: 1 Halaman Panjang (Tanpa Celah Putih / Hitam)
       if (pageSize === 'long_strip') {
         const fixedW = 210;
         const loaded = [];
@@ -1413,7 +1412,6 @@
         return;
       }
 
-      // MODE PER HALAMAN (Fit Width Seragam / A4 / F4 / Letter)
       for (let i = 0; i < list.length; i++) {
         const file = list[i];
         statuses[i] = 'Proses...';
@@ -1511,8 +1509,15 @@
       const savedKey = localStorage.getItem('viren_gemini_key');
       if (savedKey) trApiKeyInput.value = savedKey;
     } catch {}
-    trApiKeyInput.addEventListener('change', () => {
-      try { localStorage.setItem('viren_gemini_key', trApiKeyInput.value.trim()); } catch {}
+
+    trApiKeyInput.addEventListener('input', () => {
+      const val = trApiKeyInput.value.trim();
+      try { localStorage.setItem('viren_gemini_key', val); } catch {}
+      if (val.startsWith('AIza')) {
+        trStatusEl.innerHTML = '<strong>API Key terbaca!</strong> Silakan pilih gambar lalu tarik kotak pada balon dialog.';
+      } else if (val.length > 0) {
+        trStatusEl.innerHTML = '<strong>Format API Key kurang tepat:</strong> Pastikan diawali <code>AIza...</code> dari aistudio.google.com.';
+      }
     });
 
     trFontSizeInput.addEventListener('input', () => {
@@ -1613,8 +1618,10 @@
     }
 
     async function callGeminiTranslate(base64Img, apiKey, targetLang) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const cleanKey = apiKey.trim();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(cleanKey)}`;
       const prompt = `Read the comic speech bubble text in this image and translate it naturally into ${targetLang}. Return ONLY the translated text without quotes, notes, or explanations.`;
+
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1627,8 +1634,12 @@
           }]
         })
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = data?.error?.message || `HTTP ${res.status}`;
+        throw new Error(msg);
+      }
       return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
     }
 
@@ -1685,7 +1696,7 @@
           if (translated) text = translated;
           trStatusEl.innerHTML = `<strong>Berhasil:</strong> "${text}"`;
         } catch (err) {
-          trStatusEl.innerHTML = `<strong>Gagal API:</strong> Pastikan Gemini API Key valid. (${err.message})`;
+          trStatusEl.innerHTML = `<strong>Gagal API:</strong> ${err.message}`;
           redrawTrCanvas();
           return;
         }
