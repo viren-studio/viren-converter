@@ -568,7 +568,7 @@
           <div class="field col-4">
             <label for="pdfPageSize">Ukuran Kertas</label>
             <select id="pdfPageSize">
-              <option value="long_strip" selected>1 Halaman Panjang (Tanpa Celah / Webtoon)</option>
+              <option value="long_strip" selected>1 Halaman Panjang (Auto-Split / Tanpa Celah)</option>
               <option value="fit_width">Full Lebar Seragam (Per Halaman)</option>
               <option value="a4">A4 (210 × 297 mm)</option>
               <option value="f4">F4 / Folio (215 × 330 mm)</option>
@@ -761,7 +761,7 @@
 
     function badgeClass(text) {
       if (/selesai|masuk zip|siap|ok/i.test(text)) return 'badge ok';
-      if (/proses|menunggu/i.test(text)) return 'badge warn';
+      if (/proses|menunggu|membaca/i.test(text)) return 'badge warn';
       if (/gagal/i.test(text)) return 'badge err';
       return 'badge';
     }
@@ -1360,8 +1360,9 @@
 
       if (pageSize === 'long_strip') {
         const fixedW = 210;
-        const loaded = [];
-        let totalH = 0;
+        const MAX_PAGE_H = 4500;
+        const pages = [];
+        let currentPage = { imgs: [], totalH: 0 };
 
         for (let i = 0; i < list.length; i++) {
           const file = list[i];
@@ -1371,8 +1372,14 @@
           try {
             const img = await loadImageData(file, compress, quality);
             const scaledH = fixedW * (img.height / img.width);
-            loaded.push({ img, h: scaledH, idx: i });
-            totalH += scaledH;
+
+            if (currentPage.imgs.length > 0 && currentPage.totalH + scaledH > MAX_PAGE_H) {
+              pages.push(currentPage);
+              currentPage = { imgs: [], totalH: 0 };
+            }
+
+            currentPage.imgs.push({ img, h: scaledH });
+            currentPage.totalH += scaledH;
             statuses[i] = 'OK';
             ok++;
           } catch {
@@ -1383,29 +1390,40 @@
           await new Promise(r => setTimeout(r, 10));
         }
 
-        if (loaded.length > 0) {
-          pdfStatusEl.textContent = `Menggabungkan ${loaded.length} gambar menjadi 1 halaman panjang...`;
-          doc = new jsPDF({
-            orientation: totalH >= fixedW ? 'p' : 'l',
-            unit: 'mm',
-            format: [fixedW, totalH]
+        if (currentPage.imgs.length > 0) {
+          pages.push(currentPage);
+        }
+
+        if (pages.length > 0) {
+          pdfStatusEl.textContent = `Menyusun ${ok} gambar ke dalam ${pages.length} halaman panjang...`;
+          pages.forEach((pg, idx) => {
+            if (idx === 0) {
+              doc = new jsPDF({
+                orientation: pg.totalH >= fixedW ? 'p' : 'l',
+                unit: 'mm',
+                format: [fixedW, pg.totalH]
+              });
+            } else {
+              doc.addPage([fixedW, pg.totalH], pg.totalH >= fixedW ? 'p' : 'l');
+            }
+
+            let curY = 0;
+            for (const item of pg.imgs) {
+              doc.addImage(
+                item.img.dataUrl,
+                item.img.format,
+                0,
+                curY,
+                fixedW,
+                item.h,
+                undefined,
+                compress ? 'FAST' : 'NONE'
+              );
+              curY += item.h;
+            }
           });
-          let curY = 0;
-          for (const item of loaded) {
-            doc.addImage(
-              item.img.dataUrl,
-              item.img.format,
-              0,
-              curY,
-              fixedW,
-              item.h,
-              undefined,
-              compress ? 'FAST' : 'NONE'
-            );
-            curY += item.h;
-          }
           doc.save(`${pdfName}.pdf`);
-          pdfStatusEl.textContent = `Selesai! ${pdfName}.pdf (1 halaman panjang, ${ok}/${list.length} gambar) tanpa celah berhasil diunduh.`;
+          pdfStatusEl.textContent = `Selesai! ${pdfName}.pdf (${ok}/${list.length} gambar dalam ${pages.length} halaman panjang) berhasil diunduh.`;
         } else {
           pdfStatusEl.textContent = 'Gagal membuat PDF.';
         }
