@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Viren Converter — Batch Rename, ZIP HD, PDF &amp; Translate</title>
+  <title>Viren Converter — Batch Rename, ZIP HD, Image to PDF, PDF to Image &amp; Translate</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -395,13 +395,14 @@
   </style>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
   <div class="wrap">
     <div class="header">
       <div>
         <h1>Viren Converter</h1>
-        <p>Batch rename, ZIP HD, Image to PDF &amp; Translate Komik (100% lokal &amp; privat di browser)</p>
+        <p>Batch rename, ZIP HD, Image to PDF, PDF to Image HD &amp; Translate Komik (100% lokal di browser)</p>
       </div>
       <div class="sample-pill" id="liveSample">Preview: Juriyeah - Tsaritsa 01.jpg</div>
     </div>
@@ -410,6 +411,7 @@
       <button class="tab-btn active" data-tab="tab-rename">Batch Rename</button>
       <button class="tab-btn" data-tab="tab-ziphd">ZIP HD</button>
       <button class="tab-btn" data-tab="tab-pdf">Image to PDF</button>
+      <button class="tab-btn" data-tab="tab-pdf2img">PDF to Image HD</button>
       <button class="tab-btn" data-tab="tab-translate">Translate Komik</button>
     </div>
 
@@ -668,7 +670,80 @@
       </div>
     </div>
 
-    <!-- TAB 4: TRANSLATE KOMIK (SEMI-OTOMATIS) -->
+    <!-- TAB 4: PDF TO IMAGE HD -->
+    <div id="tab-pdf2img" class="tab-panel">
+      <div class="card">
+        <div class="grid">
+          <div class="field col-4">
+            <label for="p2iName">Nama Dasar Output</label>
+            <input id="p2iName" type="text" value="Halaman_HD" placeholder="Contoh: Komik_Ch1" />
+          </div>
+          <div class="field col-4">
+            <label for="p2iScale">Skala Resolusi</label>
+            <select id="p2iScale">
+              <option value="1.5">1.5× (Cepat)</option>
+              <option value="2" selected>2× HD (Rekomendasi)</option>
+              <option value="3">3× Ultra HD (Sangat Tajam)</option>
+            </select>
+          </div>
+          <div class="field col-4">
+            <label for="p2iFormat">Format Gambar</label>
+            <select id="p2iFormat">
+              <option value="png" selected>PNG (HD / Tanpa Kompresi)</option>
+              <option value="jpg">JPG (Lebih Ringan)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="option-bar">
+          <div class="range-box disabled" id="p2iQualityBox">
+            <span>Kualitas JPG</span>
+            <input id="p2iQuality" type="range" min="0.7" max="1" step="0.02" value="0.95" />
+            <strong id="p2iQVal">0.95</strong>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="pickP2iPdf" class="primary">Pilih File PDF</button>
+          <button id="clearP2i" class="danger" disabled>Kosongkan</button>
+          <button id="runP2i" class="success" disabled>Ekstrak &amp; Download ZIP HD</button>
+        </div>
+
+        <div class="hint-box">
+          <strong>Info HD:</strong> Setiap halaman PDF dirender langsung di browser pada skala HD (default <strong>2×</strong>) lalu dibungkus ke file ZIP mode <code>STORE</code> tanpa kompresi ulang sehingga hasilnya tajam 100%.
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="p2iStatus">Belum ada file PDF dipilih.</span>
+            <span id="p2iPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="p2iProgressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 52px;">Hal.</th>
+                <th>Nama Output</th>
+                <th style="width: 140px;">Resolusi (px)</th>
+                <th style="width: 105px;">Status</th>
+              </tr>
+            </thead>
+            <tbody id="p2iPreview">
+              <tr><td colspan="4" class="empty">Pilih file PDF untuk diekstrak menjadi gambar HD.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: TRANSLATE KOMIK (SEMI-OTOMATIS) -->
     <div id="tab-translate" class="tab-panel">
       <div class="card">
         <div class="grid">
@@ -727,6 +802,10 @@
   </div>
 
   <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
     /* =========================
        NAVIGASI TAB
     ========================= */
@@ -765,7 +844,7 @@
 
     function badgeClass(text) {
       if (/selesai|masuk zip|siap|ok/i.test(text)) return 'badge ok';
-      if (/proses|menunggu|membaca/i.test(text)) return 'badge warn';
+      if (/proses|menunggu|membaca|merender/i.test(text)) return 'badge warn';
       if (/gagal/i.test(text)) return 'badge err';
       return 'badge';
     }
@@ -1513,7 +1592,187 @@
     renderPdfPreview();
 
     /* =========================
-       TAB 4: TRANSLATE KOMIK
+       TAB 4: PDF TO IMAGE HD
+    ========================= */
+    let p2iPdfDoc = null;
+    let p2iTotalPages = 0;
+
+    const p2iNameInput = document.getElementById('p2iName');
+    const p2iScaleSelect = document.getElementById('p2iScale');
+    const p2iFormatSelect = document.getElementById('p2iFormat');
+    const p2iQualityBox = document.getElementById('p2iQualityBox');
+    const p2iQualityInput = document.getElementById('p2iQuality');
+    const p2iQValEl = document.getElementById('p2iQVal');
+    const p2iStatusEl = document.getElementById('p2iStatus');
+    const p2iPctEl = document.getElementById('p2iPct');
+    const p2iProgressFillEl = document.getElementById('p2iProgressFill');
+    const p2iPreviewEl = document.getElementById('p2iPreview');
+    const clearP2iBtn = document.getElementById('clearP2i');
+    const runP2iBtn = document.getElementById('runP2i');
+
+    function syncP2iUI() {
+      const isJpg = p2iFormatSelect.value === 'jpg';
+      p2iQualityBox.classList.toggle('disabled', !isJpg);
+      p2iQValEl.textContent = Number(p2iQualityInput.value).toFixed(2);
+      renderP2iPreview();
+    }
+
+    p2iFormatSelect.addEventListener('change', syncP2iUI);
+    p2iQualityInput.addEventListener('input', () => {
+      p2iQValEl.textContent = Number(p2iQualityInput.value).toFixed(2);
+    });
+    p2iNameInput.addEventListener('input', () => renderP2iPreview());
+
+    function setP2iProgress(current, total) {
+      const pct = total ? Math.round((current / total) * 100) : 0;
+      p2iProgressFillEl.style.width = `${pct}%`;
+      p2iPctEl.textContent = `${pct}%`;
+    }
+
+    function renderP2iPreview(statuses = [], dims = []) {
+      clearP2iBtn.disabled = !p2iPdfDoc;
+      runP2iBtn.disabled = !p2iPdfDoc;
+
+      if (!p2iPdfDoc || p2iTotalPages === 0) {
+        p2iPreviewEl.innerHTML = '<tr><td colspan="4" class="empty">Pilih file PDF untuk diekstrak menjadi gambar HD.</td></tr>';
+        return;
+      }
+
+      const base = (p2iNameInput.value.trim() || 'Halaman_HD').replace(/[\\/:*?"<>|]/g, '_');
+      const ext = p2iFormatSelect.value;
+      const pad = Math.max(2, String(p2iTotalPages).length);
+
+      p2iPreviewEl.innerHTML = '';
+      for (let i = 1; i <= p2iTotalPages; i++) {
+        const label = statuses[i - 1] || 'Siap';
+        const dim = dims[i - 1] || '-';
+        const outName = `${base}_${String(i).padStart(pad, '0')}.${ext}`;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i}</td>
+          <td>${outName}</td>
+          <td>${dim}</td>
+          <td><span class="${badgeClass(label)}">${label}</span></td>
+        `;
+        p2iPreviewEl.appendChild(tr);
+      }
+    }
+
+    const p2iFileInput = document.createElement('input');
+    p2iFileInput.type = 'file';
+    p2iFileInput.accept = 'application/pdf';
+    document.getElementById('pickP2iPdf').addEventListener('click', () => p2iFileInput.click());
+
+    p2iFileInput.addEventListener('change', async () => {
+      const file = p2iFileInput.files && p2iFileInput.files[0];
+      if (!file) return;
+      if (!window.pdfjsLib) {
+        return alert('Library PDF.js gagal dimuat. Pastikan koneksi internet aktif saat membuka halaman.');
+      }
+
+      p2iStatusEl.textContent = `Membaca file PDF: ${file.name}...`;
+      try {
+        const buf = await file.arrayBuffer();
+        p2iPdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+        p2iTotalPages = p2iPdfDoc.numPages;
+        p2iNameInput.value = splitExt(file.name).stem;
+        setP2iProgress(0, p2iTotalPages);
+        p2iStatusEl.textContent = `Siap: ${file.name} (${p2iTotalPages} halaman).`;
+        renderP2iPreview();
+      } catch (err) {
+        p2iPdfDoc = null;
+        p2iTotalPages = 0;
+        p2iStatusEl.textContent = `Gagal membaca PDF: ${err.message}`;
+        renderP2iPreview();
+      }
+    });
+
+    clearP2iBtn.addEventListener('click', () => {
+      p2iPdfDoc = null;
+      p2iTotalPages = 0;
+      p2iFileInput.value = '';
+      setP2iProgress(0, 0);
+      p2iStatusEl.textContent = 'Belum ada file PDF dipilih.';
+      renderP2iPreview();
+    });
+
+    runP2iBtn.addEventListener('click', async () => {
+      if (!p2iPdfDoc || p2iTotalPages === 0) return;
+      const scale = parseFloat(p2iScaleSelect.value) || 2;
+      const fmt = p2iFormatSelect.value;
+      const mime = fmt === 'jpg' ? 'image/jpeg' : 'image/png';
+      const quality = parseFloat(p2iQualityInput.value) || 0.95;
+      const base = (p2iNameInput.value.trim() || 'Halaman_HD').replace(/[\\/:*?"<>|]/g, '_');
+      const pad = Math.max(2, String(p2iTotalPages).length);
+
+      const zip = new JSZip();
+      const folder = zip.folder(`${base}_HD`);
+      const statuses = Array(p2iTotalPages).fill('Menunggu');
+      const dims = Array(p2iTotalPages).fill('-');
+      renderP2iPreview(statuses, dims);
+
+      let ok = 0;
+      for (let i = 1; i <= p2iTotalPages; i++) {
+        statuses[i - 1] = 'Merender...';
+        p2iStatusEl.textContent = `Merender halaman ${i}/${p2iTotalPages} (${scale}× HD)...`;
+        renderP2iPreview(statuses, dims);
+
+        try {
+          const page = await p2iPdfDoc.getPage(i);
+          const viewport = page.getViewport({ scale });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.ceil(viewport.width);
+          canvas.height = Math.ceil(viewport.height);
+          const ctx = canvas.getContext('2d');
+
+          if (fmt === 'jpg') {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
+
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          dims[i - 1] = `${canvas.width}×${canvas.height}`;
+
+          const blob = await new Promise((resolve, reject) => {
+            canvas.toBlob(b => b ? resolve(b) : reject(new Error('Gagal encode')), mime, fmt === 'jpg' ? quality : undefined);
+          });
+
+          const outName = `${base}_${String(i).padStart(pad, '0')}.${fmt}`;
+          folder.file(outName, blob);
+          canvas.width = 0;
+          canvas.height = 0;
+          statuses[i - 1] = 'Masuk ZIP';
+          ok++;
+        } catch {
+          statuses[i - 1] = 'Gagal';
+        }
+
+        setP2iProgress(i, p2iTotalPages);
+        renderP2iPreview(statuses, dims);
+        await new Promise(r => setTimeout(r, 20));
+      }
+
+      if (ok > 0) {
+        p2iStatusEl.textContent = `Mengemas ${base}_HD.zip (${ok}/${p2iTotalPages} halaman)...`;
+        const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${base}_HD.zip`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        p2iStatusEl.textContent = `Selesai! ${base}_HD.zip (${ok}/${p2iTotalPages} halaman, ${formatBytes(zipBlob.size)}) berhasil diunduh.`;
+      } else {
+        p2iStatusEl.textContent = 'Gagal mengekstrak halaman PDF.';
+      }
+    });
+
+    syncP2iUI();
+
+    /* =========================
+       TAB 5: TRANSLATE KOMIK
     ========================= */
     const trApiKeyInput = document.getElementById('trApiKey');
     const trTargetLangSelect = document.getElementById('trTargetLang');
