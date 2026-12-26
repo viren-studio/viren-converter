@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Viren Converter — Batch Rename, ZIP HD, Image to PDF, PDF to Image &amp; Translate</title>
+  <title>Viren Converter — Batch Rename, ZIP HD, Image to PDF, PDF to Image, Status HD &amp; Translate</title>
   <style>
     :root {
       --bg: #0c0f15;
@@ -30,7 +30,7 @@
     }
 
     .wrap {
-      max-width: 900px;
+      max-width: 920px;
       margin: 0 auto;
     }
 
@@ -268,6 +268,12 @@
       color: #fff;
     }
 
+    button.whatsapp {
+      background: #25d366;
+      border-color: #25d366;
+      color: #052e16;
+    }
+
     button.danger {
       background: rgba(239, 68, 68, 0.15);
       border-color: rgba(239, 68, 68, 0.35);
@@ -364,6 +370,36 @@
       line-height: 1.5;
     }
 
+    .status-preview-box {
+      background: #0a0d12;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 220px;
+    }
+
+    .status-preview-box img,
+    .status-preview-box video {
+      max-width: 100%;
+      max-height: 460px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .stat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
     /* Translate Canvas */
     .canvas-stage {
       background: #0a0d12;
@@ -402,7 +438,7 @@
     <div class="header">
       <div>
         <h1>Viren Converter</h1>
-        <p>Batch rename, ZIP HD, Image to PDF, PDF to Image HD &amp; Translate Komik (100% lokal di browser)</p>
+        <p>Batch rename, ZIP HD, Image to PDF, PDF to Image HD, Status HD &amp; Translate Komik (100% lokal di browser)</p>
       </div>
       <div class="sample-pill" id="liveSample">Preview: Juriyeah - Tsaritsa 01.jpg</div>
     </div>
@@ -412,6 +448,7 @@
       <button class="tab-btn" data-tab="tab-ziphd">ZIP HD</button>
       <button class="tab-btn" data-tab="tab-pdf">Image to PDF</button>
       <button class="tab-btn" data-tab="tab-pdf2img">PDF to Image HD</button>
+      <button class="tab-btn" data-tab="tab-statushd">Status HD</button>
       <button class="tab-btn" data-tab="tab-translate">Translate Komik</button>
     </div>
 
@@ -743,7 +780,76 @@
       </div>
     </div>
 
-    <!-- TAB 5: TRANSLATE KOMIK (SEMI-OTOMATIS) -->
+    <!-- TAB 5: STATUS HD (ALA PURE STATUS) -->
+    <div id="tab-statushd" class="tab-panel">
+      <div class="card">
+        <div class="grid">
+          <div class="field col-4">
+            <label for="stPreset">Preset Optimasi WhatsApp</label>
+            <select id="stPreset">
+              <option value="wa_1600" selected>Foto HD (Maks. 1600 px — Rekomendasi)</option>
+              <option value="wa_1280">Foto Aman (Maks. 1280 px — Super Ringan)</option>
+              <option value="wa_video">Video 720p HD (Bitrate 2 Mbps / 30fps)</option>
+            </select>
+          </div>
+          <div class="field col-4">
+            <label for="stSharpen">Ketajaman (Sharpening Halus)</label>
+            <select id="stSharpen">
+              <option value="0.25" selected>Aktif (Tahan Kompresi WA)</option>
+              <option value="0">Nonaktif (Asli)</option>
+              <option value="0.45">Ekstra Tajam</option>
+            </select>
+          </div>
+          <div class="field col-4">
+            <label for="stFormat">Format Output Foto</label>
+            <select id="stFormat">
+              <option value="image/jpeg" selected>JPG Optimal (Titik Aman WA)</option>
+              <option value="image/png">PNG (Lossless)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="option-bar">
+          <div class="range-box" id="stQualityBox">
+            <span>Kualitas JPG</span>
+            <input id="stQuality" type="range" min="0.8" max="0.98" step="0.01" value="0.90" />
+            <strong id="stQVal">0.90</strong>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="pickStMedia" class="primary">Pilih Foto / Video</button>
+          <button id="runStOpt" class="success" disabled>Optimalkan Status HD</button>
+          <button id="dlStOut" disabled>Download Hasil</button>
+          <button id="shareStWa" class="whatsapp" disabled>Share ke WhatsApp</button>
+        </div>
+
+        <div class="hint-box">
+          <strong>Cara kerja ala Pure Status:</strong> Foto/video diubah ke dimensi, kualitas, dan bitrate "titik aman" agar saat diunggah ke Status WhatsApp tidak terkena kompresi paksa yang membuat buram. Di HP, klik <strong>Share ke WhatsApp</strong> setelah proses selesai untuk langsung mengunggah.
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="stStatus">Belum ada foto atau video dipilih.</span>
+            <span id="stPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="stProgressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="status-preview-box">
+          <span class="empty" id="stEmpty">Pilih 1 foto atau video pendek untuk dioptimalkan menjadi Status HD.</span>
+          <img id="stPreviewImg" alt="Preview Status HD" />
+          <video id="stPreviewVid" controls playsinline></video>
+          <div class="stat-row" id="stMeta"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 6: TRANSLATE KOMIK (SEMI-OTOMATIS) -->
     <div id="tab-translate" class="tab-panel">
       <div class="card">
         <div class="grid">
@@ -1772,7 +1878,271 @@
     syncP2iUI();
 
     /* =========================
-       TAB 5: TRANSLATE KOMIK
+       TAB 5: STATUS HD (ALA PURE STATUS)
+    ========================= */
+    let stSrcFile = null;
+    let stOutBlob = null;
+    let stOutName = 'status_hd.jpg';
+
+    const stPresetSelect = document.getElementById('stPreset');
+    const stSharpenSelect = document.getElementById('stSharpen');
+    const stFormatSelect = document.getElementById('stFormat');
+    const stQualityBox = document.getElementById('stQualityBox');
+    const stQualityInput = document.getElementById('stQuality');
+    const stQValEl = document.getElementById('stQVal');
+    const stStatusEl = document.getElementById('stStatus');
+    const stPctEl = document.getElementById('stPct');
+    const stProgressFillEl = document.getElementById('stProgressFill');
+    const stEmptyEl = document.getElementById('stEmpty');
+    const stPreviewImg = document.getElementById('stPreviewImg');
+    const stPreviewVid = document.getElementById('stPreviewVid');
+    const stMetaEl = document.getElementById('stMeta');
+    const runStOptBtn = document.getElementById('runStOpt');
+    const dlStOutBtn = document.getElementById('dlStOut');
+    const shareStWaBtn = document.getElementById('shareStWa');
+
+    function syncStUI() {
+      const isJpg = stFormatSelect.value === 'image/jpeg';
+      const isVideoPreset = stPresetSelect.value === 'wa_video';
+      stQualityBox.classList.toggle('disabled', !isJpg || isVideoPreset);
+      stQValEl.textContent = Number(stQualityInput.value).toFixed(2);
+    }
+
+    stPresetSelect.addEventListener('change', syncStUI);
+    stFormatSelect.addEventListener('change', syncStUI);
+    stQualityInput.addEventListener('input', syncStUI);
+    syncStUI();
+
+    function setStProgress(pct) {
+      stProgressFillEl.style.width = `${pct}%`;
+      stPctEl.textContent = `${pct}%`;
+    }
+
+    function applyMildSharpen(ctx, w, h, amount) {
+      if (!amount || amount <= 0) return;
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const src = imgData.data;
+      const out = new Uint8ClampedArray(src);
+      const k = amount;
+      const center = 1 + 4 * k;
+
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const i = (y * w + x) * 4;
+          const up = i - w * 4;
+          const dn = i + w * 4;
+          const lt = i - 4;
+          const rt = i + 4;
+          for (let c = 0; c < 3; c++) {
+            const val = src[i + c] * center - k * (src[up + c] + src[dn + c] + src[lt + c] + src[rt + c]);
+            out[i + c] = Math.max(0, Math.min(255, val));
+          }
+        }
+      }
+      imgData.data.set(out);
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    const stFileInput = document.createElement('input');
+    stFileInput.type = 'file';
+    stFileInput.accept = 'image/*,video/*';
+    document.getElementById('pickStMedia').addEventListener('click', () => stFileInput.click());
+
+    stFileInput.addEventListener('change', () => {
+      const file = stFileInput.files && stFileInput.files[0];
+      if (!file) return;
+      stSrcFile = file;
+      stOutBlob = null;
+      dlStOutBtn.disabled = true;
+      shareStWaBtn.disabled = true;
+      runStOptBtn.disabled = false;
+      setStProgress(0);
+
+      const url = URL.createObjectURL(file);
+      stEmptyEl.style.display = 'none';
+      if (file.type.startsWith('video/')) {
+        stPresetSelect.value = 'wa_video';
+        stPreviewImg.style.display = 'none';
+        stPreviewVid.style.display = 'block';
+        stPreviewVid.src = url;
+      } else {
+        if (stPresetSelect.value === 'wa_video') stPresetSelect.value = 'wa_1600';
+        stPreviewVid.style.display = 'none';
+        stPreviewImg.style.display = 'block';
+        stPreviewImg.src = url;
+      }
+      syncStUI();
+      stMetaEl.innerHTML = `<span class="badge">Asli: ${formatBytes(file.size)}</span>`;
+      stStatusEl.textContent = `Siap dioptimalkan: ${file.name}`;
+    });
+
+    runStOptBtn.addEventListener('click', async () => {
+      if (!stSrcFile) return;
+      runStOptBtn.disabled = true;
+      setStProgress(10);
+
+      if (stSrcFile.type.startsWith('video/')) {
+        stStatusEl.textContent = 'Mengoptimalkan video (720p / 30fps / ~2 Mbps)... Mohon tunggu hingga video selesai diputar.';
+        try {
+          const vid = document.createElement('video');
+          vid.src = URL.createObjectURL(stSrcFile);
+          vid.muted = true;
+          vid.playsInline = true;
+          await new Promise((res, rej) => {
+            vid.onloadedmetadata = res;
+            vid.onerror = rej;
+          });
+
+          const maxSide = 1280;
+          let tw = vid.videoWidth;
+          let th = vid.videoHeight;
+          const scale = Math.min(1, maxSide / Math.max(tw, th));
+          tw = Math.round((tw * scale) / 2) * 2;
+          th = Math.round((th * scale) / 2) * 2;
+
+          const canvas = document.createElement('canvas');
+          canvas.width = tw;
+          canvas.height = th;
+          const ctx = canvas.getContext('2d');
+
+          const stream = canvas.captureStream(30);
+          const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+            ? 'video/webm;codecs=vp9'
+            : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
+
+          const recorder = new MediaRecorder(stream, {
+            mimeType: mimeType || undefined,
+            videoBitsPerSecond: 2000000
+          });
+
+          const chunks = [];
+          recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+          const done = new Promise(resolve => { recorder.onstop = resolve; });
+
+          recorder.start();
+          await vid.play();
+
+          await new Promise(resolve => {
+            function draw() {
+              if (vid.ended || vid.paused) return resolve();
+              ctx.drawImage(vid, 0, 0, tw, th);
+              if (vid.duration) {
+                setStProgress(Math.min(95, Math.round((vid.currentTime / vid.duration) * 90) + 5));
+              }
+              requestAnimationFrame(draw);
+            }
+            draw();
+          });
+
+          recorder.stop();
+          await done;
+
+          stOutBlob = new Blob(chunks, { type: mimeType || 'video/webm' });
+          stOutName = `${splitExt(stSrcFile.name).stem}_StatusHD.webm`;
+          stPreviewVid.src = URL.createObjectURL(stOutBlob);
+          stPreviewVid.style.display = 'block';
+          setStProgress(100);
+          stMetaEl.innerHTML = `
+            <span class="badge">Asli: ${formatBytes(stSrcFile.size)}</span>
+            <span class="badge ok">Hasil: ${formatBytes(stOutBlob.size)} (${tw}×${th})</span>
+          `;
+          stStatusEl.textContent = `Selesai! Video Status HD siap diunduh atau dibagikan.`;
+          dlStOutBtn.disabled = false;
+          shareStWaBtn.disabled = false;
+        } catch (err) {
+          stStatusEl.textContent = `Gagal mengoptimalkan video: ${err.message}`;
+        } finally {
+          runStOptBtn.disabled = false;
+        }
+        return;
+      }
+
+      // Mode Foto HD
+      stStatusEl.textContent = 'Mengoptimalkan foto untuk Status WhatsApp...';
+      try {
+        const bitmap = await createImageBitmap(stSrcFile);
+        const maxSide = stPresetSelect.value === 'wa_1280' ? 1280 : 1600;
+        let tw = bitmap.width;
+        let th = bitmap.height;
+        const scale = Math.min(1, maxSide / Math.max(tw, th));
+        tw = Math.round(tw * scale);
+        th = Math.round(th * scale);
+
+        setStProgress(40);
+        const canvas = document.createElement('canvas');
+        canvas.width = tw;
+        canvas.height = th;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, tw, th);
+        ctx.drawImage(bitmap, 0, 0, tw, th);
+        bitmap.close();
+
+        const sharpAmt = parseFloat(stSharpenSelect.value) || 0;
+        if (sharpAmt > 0) {
+          applyMildSharpen(ctx, tw, th, sharpAmt);
+        }
+
+        setStProgress(75);
+        const mime = stFormatSelect.value;
+        const ext = mime === 'image/png' ? 'png' : 'jpg';
+        const qual = parseFloat(stQualityInput.value) || 0.9;
+
+        stOutBlob = await new Promise((resolve, reject) => {
+          canvas.toBlob(b => b ? resolve(b) : reject(new Error('Gagal encode gambar')), mime, mime === 'image/jpeg' ? qual : undefined);
+        });
+
+        stOutName = `${splitExt(stSrcFile.name).stem}_StatusHD.${ext}`;
+        stPreviewImg.src = URL.createObjectURL(stOutBlob);
+        stPreviewImg.style.display = 'block';
+        canvas.width = 0;
+        canvas.height = 0;
+
+        setStProgress(100);
+        stMetaEl.innerHTML = `
+          <span class="badge">Asli: ${formatBytes(stSrcFile.size)}</span>
+          <span class="badge ok">Hasil: ${formatBytes(stOutBlob.size)} (${tw}×${th})</span>
+        `;
+        stStatusEl.textContent = `Selesai! Foto Status HD siap diunduh atau dibagikan ke WhatsApp.`;
+        dlStOutBtn.disabled = false;
+        shareStWaBtn.disabled = false;
+      } catch (err) {
+        stStatusEl.textContent = `Gagal mengoptimalkan foto: ${err.message}`;
+      } finally {
+        runStOptBtn.disabled = false;
+      }
+    });
+
+    dlStOutBtn.addEventListener('click', () => {
+      if (!stOutBlob) return;
+      const url = URL.createObjectURL(stOutBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = stOutName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    });
+
+    shareStWaBtn.addEventListener('click', async () => {
+      if (!stOutBlob) return;
+      const file = new File([stOutBlob], stOutName, { type: stOutBlob.type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: 'Status HD',
+            text: 'Dioptimalkan dengan Viren Converter'
+          });
+        } catch {}
+      } else {
+        alert('Browser ini belum mendukung Share file langsung. Silakan klik "Download Hasil" lalu unggah ke Status WhatsApp dari galeri.');
+      }
+    });
+
+    /* =========================
+       TAB 6: TRANSLATE KOMIK
     ========================= */
     const trApiKeyInput = document.getElementById('trApiKey');
     const trTargetLangSelect = document.getElementById('trTargetLang');
