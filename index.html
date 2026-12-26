@@ -789,7 +789,7 @@
             <select id="stPreset">
               <option value="wa_1600" selected>Foto HD (Maks. 1600 px — Rekomendasi)</option>
               <option value="wa_1280">Foto Aman (Maks. 1280 px — Super Ringan)</option>
-              <option value="wa_video">Video 720p HD (Bitrate 2 Mbps / 30fps)</option>
+              <option value="wa_video">Video 1080p HD (Bitrate 6 Mbps / Audio Asli)</option>
             </select>
           </div>
           <div class="field col-4">
@@ -825,7 +825,7 @@
         </div>
 
         <div class="hint-box">
-          <strong>Cara kerja ala Pure Status:</strong> Foto/video diubah ke dimensi, kualitas, dan bitrate "titik aman" agar saat diunggah ke Status WhatsApp tidak terkena kompresi paksa yang membuat buram. Di HP, klik <strong>Share ke WhatsApp</strong> setelah proses selesai untuk langsung mengunggah.
+          <strong>Cara kerja ala Pure Status:</strong> Foto/video diubah ke dimensi, kualitas, dan bitrate "titik aman" agar saat diunggah ke Status WhatsApp tidak terkena kompresi paksa yang membuat buram. Mode video kini menyertakan <strong>audio asli</strong> dan bitrate <strong>6 Mbps (maks. 1080p)</strong>.
         </div>
 
         <div class="progress-wrap">
@@ -1982,18 +1982,22 @@
       setStProgress(10);
 
       if (stSrcFile.type.startsWith('video/')) {
-        stStatusEl.textContent = 'Mengoptimalkan video (720p / 30fps / ~2 Mbps)... Mohon tunggu hingga video selesai diputar.';
+        stStatusEl.textContent = 'Mengoptimalkan video HD (dengan audio asli)... Mohon tunggu hingga selesai.';
         try {
           const vid = document.createElement('video');
           vid.src = URL.createObjectURL(stSrcFile);
-          vid.muted = true;
           vid.playsInline = true;
+          vid.crossOrigin = 'anonymous';
+          vid.muted = false;
+          vid.volume = 1;
+
           await new Promise((res, rej) => {
             vid.onloadedmetadata = res;
             vid.onerror = rej;
           });
 
-          const maxSide = 1280;
+          // Pertahankan hingga 1080p (1920 px sisi terpanjang) agar tidak pecah
+          const maxSide = 1920;
           let tw = vid.videoWidth;
           let th = vid.videoHeight;
           const scale = Math.min(1, maxSide / Math.max(tw, th));
@@ -2005,14 +2009,37 @@
           canvas.height = th;
           const ctx = canvas.getContext('2d');
 
-          const stream = canvas.captureStream(30);
-          const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-            ? 'video/webm;codecs=vp9'
-            : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '');
+          // Gabungkan track video dari canvas + track audio dari video asli
+          const videoStream = canvas.captureStream(30);
+          let combinedTracks = [...videoStream.getVideoTracks()];
 
-          const recorder = new MediaRecorder(stream, {
+          try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const source = audioCtx.createMediaElementSource(vid);
+            const dest = audioCtx.createMediaStreamDestination();
+            source.connect(dest);
+            combinedTracks.push(...dest.stream.getAudioTracks());
+          } catch (e) {
+            if (vid.captureStream) {
+              combinedTracks.push(...vid.captureStream().getAudioTracks());
+            }
+          }
+
+          const finalStream = new MediaStream(combinedTracks);
+
+          const candidates = [
+            'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+            'video/webm;codecs=vp9,opus',
+            'video/webm;codecs=vp8,opus',
+            'video/webm'
+          ];
+          const mimeType = candidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+          const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+
+          const recorder = new MediaRecorder(finalStream, {
             mimeType: mimeType || undefined,
-            videoBitsPerSecond: 2000000
+            videoBitsPerSecond: 6000000, // 6 Mbps agar tajam
+            audioBitsPerSecond: 128000
           });
 
           const chunks = [];
@@ -2038,7 +2065,7 @@
           await done;
 
           stOutBlob = new Blob(chunks, { type: mimeType || 'video/webm' });
-          stOutName = `${splitExt(stSrcFile.name).stem}_StatusHD.webm`;
+          stOutName = `${splitExt(stSrcFile.name).stem}_StatusHD.${ext}`;
           stPreviewVid.src = URL.createObjectURL(stOutBlob);
           stPreviewVid.style.display = 'block';
           setStProgress(100);
@@ -2046,7 +2073,7 @@
             <span class="badge">Asli: ${formatBytes(stSrcFile.size)}</span>
             <span class="badge ok">Hasil: ${formatBytes(stOutBlob.size)} (${tw}×${th})</span>
           `;
-          stStatusEl.textContent = `Selesai! Video Status HD siap diunduh atau dibagikan.`;
+          stStatusEl.textContent = `Selesai! Video Status HD (${ext.toUpperCase()}) dengan audio siap diunduh atau dibagikan.`;
           dlStOutBtn.disabled = false;
           shareStWaBtn.disabled = false;
         } catch (err) {
