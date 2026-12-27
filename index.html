@@ -3,132 +3,232 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Viren Converter — Batch Rename, ZIP HD, Image to PDF, PDF to Image, Status HD &amp; Translate</title>
+  <title>Viren Converter — Utility Suite</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- External Libraries via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
   <style>
     :root {
-      --bg: #0c0f15;
-      --card: #141923;
-      --card-2: #1b2230;
-      --border: #283246;
-      --text: #eef2f8;
-      --muted: #96a3bc;
-      --accent: #4f8cff;
-      --accent-2: #2b6cb0;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
+      --bg-dark: #090b12;
+      --bg-card: rgba(18, 22, 36, 0.78);
+      --bg-input: rgba(11, 14, 24, 0.85);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-focus: #6366f1;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent-1: #6366f1;
+      --accent-2: #a855f7;
+      --accent-grad: linear-gradient(135deg, #6366f1, #a855f7);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
-      margin: 0;
-      padding: 24px 14px 48px;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top, #172033 0%, var(--bg) 55%);
-      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.16), transparent 36%),
+        radial-gradient(circle at 88% 15%, rgba(168, 85, 247, 0.14), transparent 36%),
+        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.08), transparent 40%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 28px 16px 60px;
     }
 
-    .wrap {
-      max-width: 920px;
+    .container {
+      max-width: 980px;
       margin: 0 auto;
     }
 
+    /* Header */
     .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 16px;
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #c7d2fe;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
     }
 
     .header h1 {
-      margin: 0;
-      font-size: 22px;
-      letter-spacing: -0.02em;
+      font-size: clamp(1.9rem, 4vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 30%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
     }
 
     .header p {
-      margin: 4px 0 0;
-      font-size: 13px;
-      color: var(--muted);
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      max-width: 560px;
+      margin: 0 auto;
     }
 
-    .sample-pill {
-      background: var(--card-2);
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: rgba(15, 19, 32, 0.85);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12px;
-      color: #cfe0ff;
-      white-space: nowrap;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Tabs */
-    .tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 14px;
-      background: var(--card);
-      padding: 6px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      overflow-x: auto;
+      padding: 8px;
+      border-radius: 18px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(16px);
     }
 
     .tab-btn {
-      flex: 1;
-      padding: 10px 10px;
-      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 14px;
       border: none;
+      border-radius: 12px;
       background: transparent;
-      color: var(--muted);
-      font-size: 13px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
-      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
     }
 
     .tab-btn.active {
-      background: var(--accent);
-      color: #fff;
+      background: var(--accent-grad);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
     }
 
-    @media (max-width: 560px) {
-      .tab-btn { font-size: 12px; padding: 9px 8px; }
-    }
-
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    .card {
-      background: var(--card);
+    /* Panel Card */
+    .panel {
+      display: none;
+      background: var(--bg-card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      border-radius: 22px;
+      padding: 28px;
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.25s ease;
     }
 
-    .grid {
+    .panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-header {
+      margin-bottom: 22px;
+    }
+
+    .panel-header h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .panel-header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.015);
+      transition: all 0.22s ease;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent-1);
+      background: rgba(99, 102, 241, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .dropzone-icon {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .dropzone h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .dropzone span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .dropzone input[type="file"] {
+      display: none;
+    }
+
+    /* Controls Grid */
+    .grid-2 {
       display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
     }
 
-    .col-6 { grid-column: span 6; }
-    .col-4 { grid-column: span 4; }
-    .col-3 { grid-column: span 3; }
-    .col-2 { grid-column: span 2; }
-    .col-12 { grid-column: span 12; }
-
-    @media (max-width: 680px) {
-      .col-6, .col-4, .col-3, .col-2 { grid-column: span 12; }
-      .header { flex-direction: column; }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 18px;
     }
 
     .field {
@@ -137,2302 +237,1032 @@
       gap: 6px;
     }
 
-    label {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 500;
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #d1d5db;
     }
 
-    input[type="text"],
-    input[type="password"],
-    input[type="number"],
-    select,
-    textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
+    .field input[type="text"],
+    .field input[type="number"],
+    .field select {
+      background: var(--bg-input);
       border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.15s ease;
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      padding: 11px 13px;
       font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
     }
 
-    .option-bar {
+    .range-wrap {
       display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
       align-items: center;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .radio-group {
-      display: inline-flex;
-      gap: 6px;
-      background: var(--card-2);
+      gap: 10px;
+      background: var(--bg-input);
       border: 1px solid var(--border);
-      padding: 4px;
-      border-radius: 10px;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
     }
 
-    .radio-opt {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: 13px;
-      color: var(--muted);
-      cursor: pointer;
-      user-select: none;
-      transition: all 0.15s ease;
+    .range-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-1);
     }
 
-    .radio-opt input {
-      margin: 0;
-      accent-color: var(--accent);
+    .range-val {
+      min-width: 44px;
+      text-align: right;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #c4b5fd;
+    }
+
+    /* Info Box / File Summary */
+    .file-summary {
       display: none;
-    }
-
-    .radio-opt.selected {
-      background: var(--accent);
-      color: #fff;
-      font-weight: 600;
-    }
-
-    .range-box {
-      display: flex;
       align-items: center;
-      gap: 10px;
-      flex: 1;
-      min-width: 210px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      font-size: 13px;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
     }
 
-    .range-box.disabled {
-      opacity: 0.45;
-      pointer-events: none;
-    }
-
-    .range-box input[type="range"] {
-      flex: 1;
-      accent-color: var(--accent);
-      margin: 0;
-    }
-
-    .actions {
+    .file-summary.show {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
     }
 
-    button {
-      padding: 11px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: 13px;
+    .clear-btn {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
-    button:active { transform: scale(0.98); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
+    .clear-btn:hover {
+      background: rgba(239, 68, 68, 0.25);
     }
 
-    button.primary:hover { background: #3b7cf5; }
-
-    button.success {
-      background: #16a34a;
-      border-color: #16a34a;
-      color: #fff;
+    /* Primary Button */
+    .btn-primary {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent-grad);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      box-shadow: 0 10px 24px rgba(99, 102, 241, 0.3);
     }
 
-    button.whatsapp {
-      background: #25d366;
-      border-color: #25d366;
-      color: #052e16;
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(99, 102, 241, 0.42);
     }
 
-    button.danger {
-      background: rgba(239, 68, 68, 0.15);
-      border-color: rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
     }
 
-    .progress-wrap { margin-top: 14px; }
+    /* Progress Bar */
+    .progress-box {
+      display: none;
+      margin-top: 18px;
+    }
 
-    .progress-meta {
+    .progress-box.show {
+      display: block;
+    }
+
+    .progress-label {
       display: flex;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
+      font-size: 0.82rem;
+      color: var(--text-muted);
       margin-bottom: 6px;
     }
 
     .progress-track {
       height: 8px;
+      background: rgba(255, 255, 255, 0.08);
       border-radius: 999px;
-      background: var(--card-2);
       overflow: hidden;
-      border: 1px solid var(--border);
     }
 
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent), #38bdf8);
+      background: var(--accent-grad);
+      border-radius: 999px;
       transition: width 0.2s ease;
     }
 
-    .table-wrap {
-      overflow-x: auto;
-      border-radius: 12px;
-      border: 1px solid var(--border);
+    /* Status Alert */
+    .status-msg {
+      margin-top: 14px;
+      font-size: 0.86rem;
+      color: #a7f3d0;
+      text-align: center;
+      min-height: 20px;
     }
 
-    table {
+    .status-msg.error {
+      color: #fca5a5;
+    }
+
+    /* Preview Grid for PDF to Image */
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .preview-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .preview-card img {
       width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      background: var(--card);
+      height: 170px;
+      object-fit: contain;
+      background: #05070c;
+      border-radius: 8px;
+      margin-bottom: 8px;
     }
 
-    th, td {
-      padding: 10px 12px;
-      text-align: left;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      vertical-align: middle;
+    .preview-card span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
     }
 
-    th {
-      background: var(--card-2);
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-      position: sticky;
-      top: 0;
-    }
-
-    tr:last-child td { border-bottom: none; }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      background: rgba(148, 163, 184, 0.16);
-      color: #cbd5e1;
-      white-space: nowrap;
-    }
-
-    .badge.ok { background: rgba(34, 197, 94, 0.16); color: #86efac; }
-    .badge.warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
-    .badge.err { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
-
-    .empty {
-      padding: 28px 16px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .hint-box {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(79, 140, 255, 0.08);
-      border: 1px solid rgba(79, 140, 255, 0.25);
-      color: #cbd5e1;
-      font-size: 12px;
-      line-height: 1.5;
-    }
-
-    .status-preview-box {
-      background: #0a0d12;
+    /* Video Preview */
+    .video-preview-wrap {
+      display: none;
+      margin-bottom: 18px;
+      background: #05070c;
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: var(--radius);
+      overflow: hidden;
       padding: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      min-height: 220px;
-    }
-
-    .status-preview-box img,
-    .status-preview-box video {
-      max-width: 100%;
-      max-height: 460px;
-      border-radius: 10px;
-      display: none;
-    }
-
-    .stat-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    /* Translate Canvas */
-    .canvas-stage {
-      background: #0a0d12;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 240px;
-      overflow: auto;
-    }
-
-    #trCanvas {
-      max-width: 100%;
-      height: auto;
-      cursor: crosshair;
-      touch-action: none;
-      border-radius: 6px;
-      display: none;
-    }
-
-    .footer-note {
       text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 8px;
+    }
+
+    .video-preview-wrap.show {
+      display: block;
+    }
+
+    .video-preview-wrap video {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 10px;
+    }
+
+    .note-box {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      color: #fde68a;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 30px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      .nav-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        padding: 20px;
+      }
     }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
-  <div class="wrap">
-    <div class="header">
-      <div>
-        <h1>Viren Converter</h1>
-        <p>Batch rename, ZIP HD, Image to PDF, PDF to Image HD, Status HD &amp; Translate Komik (100% lokal di browser)</p>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand-badge">⚡ Viren Studio • Browser Utility</div>
+      <h1>Viren Converter</h1>
+      <p>Alat konversi cepat langsung di browser — tanpa upload ke server, kualitas tetap terjaga, dan desain lebih ringan.</p>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="nav-tabs" aria-label="Menu Converter">
+      <button class="tab-btn active" data-tab="zip">📦 Rename & ZIP HD</button>
+      <button class="tab-btn" data-tab="img2pdf">📄 Gambar ke PDF</button>
+      <button class="tab-btn" data-tab="pdf2img">🖼️ PDF ke Gambar</button>
+      <button class="tab-btn" data-tab="video">🎬 Pure Status Video</button>
+    </nav>
+
+    <!-- PANEL 1: BATCH RENAME & ZIP HD -->
+    <section id="panel-zip" class="panel active">
+      <div class="panel-header">
+        <h2>Batch Rename & Arsip ZIP HD</h2>
+        <p>Ubah nama banyak file sekaligus dan simpan ke ZIP dengan mempertahankan tanggal asli (timestamp) untuk Google Drive.</p>
       </div>
-      <div class="sample-pill" id="liveSample">Preview: Juriyeah - Tsaritsa 01.jpg</div>
-    </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="tab-rename">Batch Rename</button>
-      <button class="tab-btn" data-tab="tab-ziphd">ZIP HD</button>
-      <button class="tab-btn" data-tab="tab-pdf">Image to PDF</button>
-      <button class="tab-btn" data-tab="tab-pdf2img">PDF to Image HD</button>
-      <button class="tab-btn" data-tab="tab-statushd">Status HD</button>
-      <button class="tab-btn" data-tab="tab-translate">Translate Komik</button>
-    </div>
+      <label class="dropzone" id="zip-dropzone">
+        <span class="dropzone-icon">🗂️</span>
+        <h3>Klik atau tarik gambar/file ke sini</h3>
+        <span>Mendukung banyak file sekaligus (PNG, JPG, WEBP, dll.)</span>
+        <input type="file" id="zip-input" multiple />
+      </label>
 
-    <!-- TAB 1: BATCH RENAME -->
-    <div id="tab-rename" class="tab-panel active">
-      <div class="card">
-        <div class="grid">
-          <div class="field col-6">
-            <label for="baseName">Base Name</label>
-            <input id="baseName" type="text" value="Juriyeah - Tsaritsa" placeholder="Contoh: Juriyeah - Tsaritsa" />
-          </div>
-          <div class="field col-2">
-            <label for="startNum">Mulai Dari</label>
-            <input id="startNum" type="number" value="1" min="0" />
-          </div>
-          <div class="field col-2">
-            <label for="padLen">Jumlah Digit</label>
-            <select id="padLen">
-              <option value="1">1 (1, 2)</option>
-              <option value="2" selected>2 (01, 02)</option>
-              <option value="3">3 (001)</option>
-              <option value="4">4 (0001)</option>
-            </select>
-          </div>
-          <div class="field col-2">
-            <label for="sepStyle">Pemisah</label>
-            <select id="sepStyle">
-              <option value=" ">Spasi</option>
-              <option value=" - ">Strip ( - )</option>
-            </select>
-          </div>
+      <div class="file-summary" id="zip-summary">
+        <span id="zip-count">0 file dipilih</span>
+        <button type="button" class="clear-btn" id="zip-clear">Hapus</button>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="zip-prefix">Nama Dasar (Prefix)</label>
+          <input type="text" id="zip-prefix" placeholder="Contoh: Viren_Set" value="Viren" />
         </div>
-
-        <div class="option-bar">
-          <div class="radio-group" id="fmtGroup">
-            <label class="radio-opt" id="optKeep">
-              <input type="radio" name="outputFmt" value="keep" />
-              <span>Tetap PNG / Asli</span>
-            </label>
-            <label class="radio-opt selected" id="optJpg">
-              <input type="radio" name="outputFmt" value="jpg" checked />
-              <span>Konversi ke JPG</span>
-            </label>
-          </div>
-
-          <div class="range-box" id="qualityBox">
-            <span>Kualitas JPG</span>
-            <input id="jpgQuality" type="range" min="0.5" max="1" step="0.02" value="0.85" />
-            <strong id="qVal">0.85</strong>
-          </div>
+        <div class="field">
+          <label for="zip-start">Mulai Nomor</label>
+          <input type="number" id="zip-start" value="1" min="0" />
         </div>
-
-        <div class="actions">
-          <button id="pickFolder" class="primary">Pilih Folder (Langsung)</button>
-          <button id="pickFiles">Pilih File (HP / ZIP)</button>
-          <button id="runRename" class="success">Eksekusi &amp; Proses</button>
+        <div class="field">
+          <label for="zip-format">Format Output Gambar</label>
+          <select id="zip-format">
+            <option value="keep">Pertahankan Asli (PNG/JPG)</option>
+            <option value="jpg">Konversi semua ke JPG</option>
+            <option value="png">Konversi semua ke PNG</option>
+          </select>
         </div>
+      </div>
 
-        <div class="progress-wrap">
-          <div class="progress-meta">
-            <span id="status">Belum ada file dipilih.</span>
-            <span id="pct">0%</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="progressFill"></div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="zip-name">Nama File ZIP</label>
+          <input type="text" id="zip-name" value="Viren_Archive_HD.zip" />
+        </div>
+        <div class="field">
+          <label for="zip-quality">Kualitas JPG (jika konversi ke JPG)</label>
+          <div class="range-wrap">
+            <input type="range" id="zip-quality" min="50" max="100" value="95" />
+            <span class="range-val" id="zip-quality-val">95%</span>
           </div>
         </div>
       </div>
 
-      <div class="card" style="padding: 0; overflow: hidden;">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th style="width: 52px;">#</th>
-                <th>Nama Lama</th>
-                <th>Nama Baru</th>
-                <th style="width: 120px;">Status</th>
-              </tr>
-            </thead>
-            <tbody id="preview">
-              <tr><td colspan="4" class="empty">Pilih folder atau file foto untuk melihat preview.</td></tr>
-            </tbody>
-          </table>
+      <button class="btn-primary" id="zip-run" disabled>📦 Proses & Unduh ZIP HD</button>
+
+      <div class="progress-box" id="zip-progress">
+        <div class="progress-label">
+          <span id="zip-progress-text">Memproses...</span>
+          <span id="zip-progress-pct">0%</span>
         </div>
+        <div class="progress-track"><div class="progress-fill" id="zip-progress-bar"></div></div>
       </div>
-    </div>
+      <div class="status-msg" id="zip-status"></div>
+    </section>
 
-    <!-- TAB 2: IMAGE / VIDEO TO ZIP HD -->
-    <div id="tab-ziphd" class="tab-panel">
-      <div class="card">
-        <div class="grid">
-          <div class="field col-6">
-            <label for="zipName">Nama File ZIP</label>
-            <input id="zipName" type="text" value="Koleksi_HD" placeholder="Contoh: Backup Foto Video" />
-          </div>
-          <div class="field col-6">
-            <label for="zipSort">Urutan File di ZIP</label>
-            <select id="zipSort">
-              <option value="name" selected>Sesuai Nama File (A–Z)</option>
-              <option value="date">Sesuai Tanggal Asli (Terlama → Terbaru)</option>
-              <option value="keep">Sesuai Urutan Dipilih</option>
-            </select>
-          </div>
+    <!-- PANEL 2: IMAGE TO PDF -->
+    <section id="panel-img2pdf" class="panel">
+      <div class="panel-header">
+        <h2>Gambar ke PDF (HD & Webtoon)</h2>
+        <p>Gabungkan banyak gambar menjadi satu file PDF dengan pilihan halaman A4 Full, tanpa celah (gapless), atau celah tipis.</p>
+      </div>
+
+      <label class="dropzone" id="i2p-dropzone">
+        <span class="dropzone-icon">📚</span>
+        <h3>Klik atau tarik gambar ke sini</h3>
+        <span>Urutan halaman mengikuti urutan nama file (PNG, JPG, WEBP)</span>
+        <input type="file" id="i2p-input" multiple accept="image/*" />
+      </label>
+
+      <div class="file-summary" id="i2p-summary">
+        <span id="i2p-count">0 gambar dipilih</span>
+        <button type="button" class="clear-btn" id="i2p-clear">Hapus</button>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="i2p-layout">Mode Tata Letak</label>
+          <select id="i2p-layout">
+            <option value="fit">Fit to Image (1 gambar = 1 halaman pas)</option>
+            <option value="a4">A4 Full (Proporsional)</option>
+            <option value="webtoon-gapless">Webtoon Gapless (Menyambung tanpa celah)</option>
+            <option value="webtoon-thin">Webtoon Celah Tipis</option>
+          </select>
         </div>
-
-        <div class="actions">
-          <button id="pickZipImages" class="primary">Pilih Foto / Video HD</button>
-          <button id="clearZipImages" class="danger" disabled>Kosongkan</button>
-          <button id="makeZipHd" class="success" disabled>Buat &amp; Download ZIP HD</button>
+        <div class="field">
+          <label for="i2p-quality">Kualitas PDF</label>
+          <select id="i2p-quality">
+            <option value="hd">HD (Kualitas Tinggi)</option>
+            <option value="compressed">Kompresi Ringan (Ukuran Kecil)</option>
+          </select>
         </div>
-
-        <div class="hint-box">
-          <strong>Info Tanggal &amp; GDrive:</strong> Semua file disimpan utuh tanpa kompresi ulang (mode <code>STORE</code>) dan menyertakan <strong>tanggal asli file</strong> (<code>lastModified</code>). Saat nanti diunduh dari Google Drive, ekstrak memakai <strong>ZArchiver</strong> (HP) atau <strong>7-Zip / WinRAR</strong> (PC) agar tanggal filenya tetap sama seperti aslinya.
-        </div>
-
-        <div class="progress-wrap">
-          <div class="progress-meta">
-            <span id="zipStatus">Belum ada file dipilih.</span>
-            <span id="zipPct">0%</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="zipProgressFill"></div>
-          </div>
+        <div class="field">
+          <label for="i2p-name">Nama File PDF</label>
+          <input type="text" id="i2p-name" value="Viren_Document.pdf" />
         </div>
       </div>
 
-      <div class="card" style="padding: 0; overflow: hidden;">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th style="width: 52px;">#</th>
-                <th>Nama File</th>
-                <th style="width: 145px;">Tanggal Asli</th>
-                <th style="width: 100px;">Ukuran</th>
-                <th style="width: 105px;">Status</th>
-              </tr>
-            </thead>
-            <tbody id="zipPreview">
-              <tr><td colspan="5" class="empty">Pilih foto atau video untuk membuat arsip ZIP kualitas HD asli.</td></tr>
-            </tbody>
-          </table>
+      <button class="btn-primary" id="i2p-run" disabled>📄 Buat & Unduh PDF</button>
+
+      <div class="progress-box" id="i2p-progress">
+        <div class="progress-label">
+          <span id="i2p-progress-text">Menyusun PDF...</span>
+          <span id="i2p-progress-pct">0%</span>
         </div>
+        <div class="progress-track"><div class="progress-fill" id="i2p-progress-bar"></div></div>
       </div>
-    </div>
+      <div class="status-msg" id="i2p-status"></div>
+    </section>
 
-    <!-- TAB 3: IMAGE TO PDF -->
-    <div id="tab-pdf" class="tab-panel">
-      <div class="card">
-        <div class="grid">
-          <div class="field col-4">
-            <label for="pdfName">Nama File PDF</label>
-            <input id="pdfName" type="text" value="Dokumen_Viren" placeholder="Contoh: Scan_KTP" />
-          </div>
-          <div class="field col-4">
-            <label for="pdfPageSize">Ukuran Kertas</label>
-            <select id="pdfPageSize">
-              <option value="long_strip" selected>1 Halaman Panjang (Auto-Split / Celah Tipis)</option>
-              <option value="fit_width">Full Lebar Seragam (Per Halaman)</option>
-              <option value="a4">A4 (210 × 297 mm)</option>
-              <option value="f4">F4 / Folio (215 × 330 mm)</option>
-              <option value="letter">Letter (216 × 279 mm)</option>
-            </select>
-          </div>
-          <div class="field col-4">
-            <label for="pdfOrientation">Orientasi (untuk A4/F4/Letter)</label>
-            <select id="pdfOrientation">
-              <option value="auto" selected>Otomatis (Ikuti Foto)</option>
-              <option value="p">Portrait (Berdiri)</option>
-              <option value="l">Landscape (Miring)</option>
-            </select>
-          </div>
+    <!-- PANEL 3: PDF TO IMAGE -->
+    <section id="panel-pdf2img" class="panel">
+      <div class="panel-header">
+        <h2>PDF ke Gambar HD</h2>
+        <p>Ubah setiap halaman PDF menjadi gambar PNG atau JPG beresolusi tinggi, lengkap dengan pratinjau dan unduh ZIP.</p>
+      </div>
 
-          <div class="field col-3">
-            <label for="pdfFitMode">Mode Fit Gambar</label>
-            <select id="pdfFitMode">
-              <option value="contain" selected>Utuh (Contain)</option>
-              <option value="cover">Full Halaman (Cover)</option>
-            </select>
-          </div>
-          <div class="field col-3">
-            <label for="pdfGapMm">Celah Hitam Tipis (mm)</label>
-            <input id="pdfGapMm" type="number" value="1.5" min="0" max="10" step="0.5" />
-          </div>
-          <div class="field col-3">
-            <label for="pdfMargin">Margin Tepi (mm)</label>
-            <input id="pdfMargin" type="number" value="0" min="0" max="30" step="1" />
-          </div>
-          <div class="field col-3">
-            <label for="pdfSort">Urutan Halaman</label>
-            <select id="pdfSort">
-              <option value="name" selected>Sesuai Nama File (A–Z)</option>
-              <option value="name_desc">Sesuai Nama File (Z–A / Terbalik)</option>
-              <option value="date">Tanggal Asli (Terlama → Terbaru)</option>
-              <option value="date_desc">Tanggal Asli (Terbaru → Terlama)</option>
-              <option value="keep">Sesuai Urutan Dipilih</option>
-              <option value="keep_rev">Urutan Dipilih (Dibalik)</option>
-            </select>
-          </div>
+      <label class="dropzone" id="p2i-dropzone">
+        <span class="dropzone-icon">📑</span>
+        <h3>Klik atau tarik 1 file PDF ke sini</h3>
+        <span>Diproses lokal di perangkatmu menggunakan PDF.js</span>
+        <input type="file" id="p2i-input" accept="application/pdf" />
+      </label>
+
+      <div class="file-summary" id="p2i-summary">
+        <span id="p2i-count">Belum ada PDF dipilih</span>
+        <button type="button" class="clear-btn" id="p2i-clear">Hapus</button>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="p2i-format">Format Gambar</label>
+          <select id="p2i-format">
+            <option value="png">PNG (Lossless / Tajam)</option>
+            <option value="jpeg">JPG (Lebih Ringan)</option>
+          </select>
         </div>
-
-        <div class="option-bar">
-          <div class="radio-group" id="pdfQualGroup">
-            <label class="radio-opt selected" id="optPdfHd">
-              <input type="radio" name="pdfMode" value="hd" checked />
-              <span>HD / Asli</span>
-            </label>
-            <label class="radio-opt" id="optPdfCompress">
-              <input type="radio" name="pdfMode" value="compress" />
-              <span>Kompres (Ringan)</span>
-            </label>
-          </div>
-
-          <div class="range-box disabled" id="pdfQualityBox">
-            <span>Kualitas Kompres</span>
-            <input id="pdfQuality" type="range" min="0.4" max="0.98" step="0.02" value="0.78" />
-            <strong id="pdfQVal">0.78</strong>
-          </div>
+        <div class="field">
+          <label for="p2i-scale">Skala Resolusi</label>
+          <select id="p2i-scale">
+            <option value="1">1x (Standar)</option>
+            <option value="2" selected>2x (HD)</option>
+            <option value="3">3x (Ultra HD)</option>
+          </select>
         </div>
-
-        <div class="actions">
-          <button id="pickPdfImages" class="primary">Pilih Gambar (PNG/JPG/WebP)</button>
-          <button id="clearPdfImages" class="danger" disabled>Kosongkan</button>
-          <button id="makePdf" class="success" disabled>Buat &amp; Download PDF</button>
-        </div>
-
-        <div class="progress-wrap">
-          <div class="progress-meta">
-            <span id="pdfStatus">Belum ada gambar dipilih.</span>
-            <span id="pdfPct">0%</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="pdfProgressFill"></div>
+        <div class="field">
+          <label for="p2i-quality">Kualitas JPG</label>
+          <div class="range-wrap">
+            <input type="range" id="p2i-quality" min="50" max="100" value="92" />
+            <span class="range-val" id="p2i-quality-val">92%</span>
           </div>
         </div>
       </div>
 
-      <div class="card" style="padding: 0; overflow: hidden;">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th style="width: 52px;">Hal.</th>
-                <th>Nama File</th>
-                <th style="width: 145px;">Tanggal Asli</th>
-                <th style="width: 100px;">Ukuran</th>
-                <th style="width: 105px;">Status</th>
-              </tr>
-            </thead>
-            <tbody id="pdfPreview">
-              <tr><td colspan="5" class="empty">Pilih gambar untuk digabungkan menjadi file PDF.</td></tr>
-            </tbody>
-          </table>
+      <button class="btn-primary" id="p2i-run" disabled>🖼️ Render & Unduh Semua Halaman (ZIP)</button>
+
+      <div class="progress-box" id="p2i-progress">
+        <div class="progress-label">
+          <span id="p2i-progress-text">Merender halaman...</span>
+          <span id="p2i-progress-pct">0%</span>
         </div>
+        <div class="progress-track"><div class="progress-fill" id="p2i-progress-bar"></div></div>
       </div>
-    </div>
+      <div class="status-msg" id="p2i-status"></div>
 
-    <!-- TAB 4: PDF TO IMAGE HD -->
-    <div id="tab-pdf2img" class="tab-panel">
-      <div class="card">
-        <div class="grid">
-          <div class="field col-4">
-            <label for="p2iName">Nama Dasar Output</label>
-            <input id="p2iName" type="text" value="Halaman_HD" placeholder="Contoh: Komik_Ch1" />
-          </div>
-          <div class="field col-4">
-            <label for="p2iScale">Skala Resolusi</label>
-            <select id="p2iScale">
-              <option value="1.5">1.5× (Cepat)</option>
-              <option value="2" selected>2× HD (Rekomendasi)</option>
-              <option value="3">3× Ultra HD (Sangat Tajam)</option>
-            </select>
-          </div>
-          <div class="field col-4">
-            <label for="p2iFormat">Format Gambar</label>
-            <select id="p2iFormat">
-              <option value="png" selected>PNG (HD / Tanpa Kompresi)</option>
-              <option value="jpg">JPG (Lebih Ringan)</option>
-            </select>
-          </div>
+      <div class="preview-grid" id="p2i-preview"></div>
+    </section>
+
+    <!-- PANEL 4: PURE STATUS VIDEO -->
+    <section id="panel-video" class="panel">
+      <div class="panel-header">
+        <h2>Pure Status Video (HD Prep)</h2>
+        <p>Rekam ulang/encode video langsung di browser dengan menjaga audio aktif dan bitrate stabil agar siap untuk status HD.</p>
+      </div>
+
+      <div class="note-box">
+        💡 <strong>Tips Audio & Kejernihan:</strong> Pastikan browser tidak membisukan tab saat proses berjalan. Proses ini menggunakan <em>MediaRecorder</em> bawaan browser (real-time sesuai durasi video) untuk menghasilkan video baru dengan bitrate terkontrol.
+      </div>
+
+      <label class="dropzone" id="vid-dropzone">
+        <span class="dropzone-icon">🎥</span>
+        <h3>Klik atau tarik 1 video ke sini</h3>
+        <span>Mendukung MP4, WEBM, MOV</span>
+        <input type="file" id="vid-input" accept="video/*" />
+      </label>
+
+      <div class="file-summary" id="vid-summary">
+        <span id="vid-info">Belum ada video dipilih</span>
+        <button type="button" class="clear-btn" id="vid-clear">Hapus</button>
+      </div>
+
+      <div class="video-preview-wrap" id="vid-preview-wrap">
+        <video id="vid-player" controls playsinline></video>
+      </div>
+
+      <div class="grid-3">
+        <div class="field">
+          <label for="vid-res">Resolusi Target</label>
+          <select id="vid-res">
+            <option value="1080">1080p (Full HD)</option>
+            <option value="720" selected>720p (HD Status Optimal)</option>
+            <option value="original">Ikuti Ukuran Asli</option>
+          </select>
         </div>
-
-        <div class="option-bar">
-          <div class="range-box disabled" id="p2iQualityBox">
-            <span>Kualitas JPG</span>
-            <input id="p2iQuality" type="range" min="0.7" max="1" step="0.02" value="0.95" />
-            <strong id="p2iQVal">0.95</strong>
-          </div>
+        <div class="field">
+          <label for="vid-bitrate">Target Bitrate Video</label>
+          <select id="vid-bitrate">
+            <option value="4000000">4 Mbps (Ringan)</option>
+            <option value="8000000" selected>8 Mbps (Tajam / Direkomendasikan)</option>
+            <option value="12000000">12 Mbps (Ultra)</option>
+          </select>
         </div>
-
-        <div class="actions">
-          <button id="pickP2iPdf" class="primary">Pilih File PDF</button>
-          <button id="clearP2i" class="danger" disabled>Kosongkan</button>
-          <button id="runP2i" class="success" disabled>Ekstrak &amp; Download ZIP HD</button>
-        </div>
-
-        <div class="hint-box">
-          <strong>Info HD:</strong> Setiap halaman PDF dirender langsung di browser pada skala HD (default <strong>2×</strong>) lalu dibungkus ke file ZIP mode <code>STORE</code> tanpa kompresi ulang sehingga hasilnya tajam 100%.
-        </div>
-
-        <div class="progress-wrap">
-          <div class="progress-meta">
-            <span id="p2iStatus">Belum ada file PDF dipilih.</span>
-            <span id="p2iPct">0%</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="p2iProgressFill"></div>
-          </div>
+        <div class="field">
+          <label for="vid-fps">Frame Rate (FPS)</label>
+          <select id="vid-fps">
+            <option value="30" selected>30 FPS</option>
+            <option value="60">60 FPS</option>
+          </select>
         </div>
       </div>
 
-      <div class="card" style="padding: 0; overflow: hidden;">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th style="width: 52px;">Hal.</th>
-                <th>Nama Output</th>
-                <th style="width: 140px;">Resolusi (px)</th>
-                <th style="width: 105px;">Status</th>
-              </tr>
-            </thead>
-            <tbody id="p2iPreview">
-              <tr><td colspan="4" class="empty">Pilih file PDF untuk diekstrak menjadi gambar HD.</td></tr>
-            </tbody>
-          </table>
+      <button class="btn-primary" id="vid-run" disabled>🎬 Proses Video HD (Dengan Audio)</button>
+
+      <div class="progress-box" id="vid-progress">
+        <div class="progress-label">
+          <span id="vid-progress-text">Memproses video...</span>
+          <span id="vid-progress-pct">0%</span>
         </div>
+        <div class="progress-track"><div class="progress-fill" id="vid-progress-bar"></div></div>
       </div>
-    </div>
+      <div class="status-msg" id="vid-status"></div>
+    </section>
 
-    <!-- TAB 5: STATUS HD (ALA PURE STATUS) -->
-    <div id="tab-statushd" class="tab-panel">
-      <div class="card">
-        <div class="grid">
-          <div class="field col-4">
-            <label for="stPreset">Preset Optimasi WhatsApp</label>
-            <select id="stPreset">
-              <option value="wa_1600" selected>Foto HD (Maks. 1600 px — Rekomendasi)</option>
-              <option value="wa_1280">Foto Aman (Maks. 1280 px — Super Ringan)</option>
-              <option value="wa_video">Video 1080p HD (Bitrate 6 Mbps / Audio Asli)</option>
-            </select>
-          </div>
-          <div class="field col-4">
-            <label for="stSharpen">Ketajaman (Sharpening Halus)</label>
-            <select id="stSharpen">
-              <option value="0.25" selected>Aktif (Tahan Kompresi WA)</option>
-              <option value="0">Nonaktif (Asli)</option>
-              <option value="0.45">Ekstra Tajam</option>
-            </select>
-          </div>
-          <div class="field col-4">
-            <label for="stFormat">Format Output Foto</label>
-            <select id="stFormat">
-              <option value="image/jpeg" selected>JPG Optimal (Titik Aman WA)</option>
-              <option value="image/png">PNG (Lossless)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="option-bar">
-          <div class="range-box" id="stQualityBox">
-            <span>Kualitas JPG</span>
-            <input id="stQuality" type="range" min="0.8" max="0.98" step="0.01" value="0.90" />
-            <strong id="stQVal">0.90</strong>
-          </div>
-        </div>
-
-        <div class="actions">
-          <button id="pickStMedia" class="primary">Pilih Foto / Video</button>
-          <button id="runStOpt" class="success" disabled>Optimalkan Status HD</button>
-          <button id="dlStOut" disabled>Download Hasil</button>
-          <button id="shareStWa" class="whatsapp" disabled>Share ke WhatsApp</button>
-        </div>
-
-        <div class="hint-box">
-          <strong>Cara kerja ala Pure Status:</strong> Foto/video diubah ke dimensi, kualitas, dan bitrate "titik aman" agar saat diunggah ke Status WhatsApp tidak terkena kompresi paksa yang membuat buram. Mode video kini menyertakan <strong>audio asli</strong> dan bitrate <strong>6 Mbps (maks. 1080p)</strong>.
-        </div>
-
-        <div class="progress-wrap">
-          <div class="progress-meta">
-            <span id="stStatus">Belum ada foto atau video dipilih.</span>
-            <span id="stPct">0%</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="stProgressFill"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="status-preview-box">
-          <span class="empty" id="stEmpty">Pilih 1 foto atau video pendek untuk dioptimalkan menjadi Status HD.</span>
-          <img id="stPreviewImg" alt="Preview Status HD" />
-          <video id="stPreviewVid" controls playsinline></video>
-          <div class="stat-row" id="stMeta"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TAB 6: TRANSLATE KOMIK (SEMI-OTOMATIS) -->
-    <div id="tab-translate" class="tab-panel">
-      <div class="card">
-        <div class="grid">
-          <div class="field col-6">
-            <label for="trApiKey">Gemini API Key (Opsional — untuk terjemah otomatis)</label>
-            <input id="trApiKey" type="password" placeholder="Kosongkan jika mau ketik terjemahan manual" />
-          </div>
-          <div class="field col-3">
-            <label for="trTargetLang">Bahasa Tujuan</label>
-            <select id="trTargetLang">
-              <option value="Indonesian" selected>Indonesia</option>
-              <option value="English">English</option>
-            </select>
-          </div>
-          <div class="field col-3">
-            <label for="trBgColor">Warna Tutup Balon</label>
-            <select id="trBgColor">
-              <option value="#ffffff" selected>Putih (Teks Hitam)</option>
-              <option value="#000000">Hitam (Teks Putih)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="option-bar">
-          <div class="range-box">
-            <span>Ukuran Font</span>
-            <input id="trFontSize" type="range" min="12" max="48" step="1" value="22" />
-            <strong id="trFontVal">22px</strong>
-          </div>
-          <label class="field" style="flex: 1; min-width: 220px; margin: 0;">
-            <input id="trManualText" type="text" placeholder="Teks manual (dipakai jika API Key kosong)" />
-          </label>
-        </div>
-
-        <div class="actions">
-          <button id="pickTrImg" class="primary">Pilih Halaman Komik</button>
-          <button id="trUndo" disabled>Undo Kotak Terakhir</button>
-          <button id="trClear" class="danger" disabled>Reset Semua</button>
-          <button id="trDownload" class="success" disabled>Download Hasil PNG</button>
-        </div>
-
-        <div class="hint-box" id="trStatus">
-          <strong>Cara pakai:</strong> Pilih 1 gambar halaman komik, lalu <strong>klik &amp; tarik kotak</strong> di atas balon dialog. Jika API Key diisi, area kotak akan otomatis diterjemahkan oleh Gemini dan langsung ditulis ke balon. Jika kosong, teks dari kolom manual akan langsung ditempelkan.
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="canvas-stage" id="trStage">
-          <span class="empty" id="trEmpty">Pilih gambar komik untuk mulai menerjemahkan.</span>
-          <canvas id="trCanvas"></canvas>
-        </div>
-      </div>
-    </div>
-
-    <div class="footer-note">Semua file diproses 100% lokal di perangkat Anda dan tidak pernah diunggah ke server.</div>
+    <footer class="footer">
+      Viren Converter • 100% Client-Side Processing • Privasi file aman di perangkatmu
+    </footer>
   </div>
 
   <script>
+    // Configure PDF.js worker
     if (window.pdfjsLib) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
 
-    /* =========================
-       NAVIGASI TAB
-    ========================= */
+    // Tab Navigation
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
         btn.classList.add('active');
-        document.getElementById(btn.dataset.tab).classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
       });
     });
 
-    /* =========================
-       HELPER UMUM
-    ========================= */
-    function splitExt(filename) {
-      const idx = filename.lastIndexOf('.');
-      if (idx === -1) return { stem: filename, ext: '' };
-      return { stem: filename.slice(0, idx), ext: filename.slice(idx).toLowerCase() };
-    }
+    // Helper: Range value labels
+    const bindRange = (id, labelId) => {
+      const el = document.getElementById(id);
+      const lbl = document.getElementById(labelId);
+      el.addEventListener('input', () => (lbl.textContent = el.value + '%'));
+    };
+    bindRange('zip-quality', 'zip-quality-val');
+    bindRange('p2i-quality', 'p2i-quality-val');
 
-    function formatBytes(bytes) {
-      if (!bytes) return '0 B';
-      const k = 1024;
-      const sizes = ['B', 'KB', 'MB', 'GB'];
-      const i = Math.floor(Math.log(bytes) / Math.log(k));
-      return `${(bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 2)} ${sizes[i]}`;
-    }
+    // Helper: Drag & Drop styling
+    const setupDropzone = (zoneId, inputId, onFiles) => {
+      const zone = document.getElementById(zoneId);
+      const input = document.getElementById(inputId);
 
-    function formatDate(ts) {
-      if (!ts) return '-';
-      const d = new Date(ts);
-      const pad = n => String(n).padStart(2, '0');
-      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    function badgeClass(text) {
-      if (/selesai|masuk zip|siap|ok/i.test(text)) return 'badge ok';
-      if (/proses|menunggu|membaca|merender/i.test(text)) return 'badge warn';
-      if (/gagal/i.test(text)) return 'badge err';
-      return 'badge';
-    }
-
-    /* =========================
-       TAB 1: BATCH RENAME
-    ========================= */
-    let mode = null;
-    let dirHandle = null;
-    let items = [];
-
-    const baseInput = document.getElementById('baseName');
-    const startInput = document.getElementById('startNum');
-    const padInput = document.getElementById('padLen');
-    const sepSelect = document.getElementById('sepStyle');
-    const qualityInput = document.getElementById('jpgQuality');
-    const qualityBox = document.getElementById('qualityBox');
-    const optKeep = document.getElementById('optKeep');
-    const optJpg = document.getElementById('optJpg');
-    const qValEl = document.getElementById('qVal');
-    const liveSampleEl = document.getElementById('liveSample');
-    const previewEl = document.getElementById('preview');
-    const statusEl = document.getElementById('status');
-    const pctEl = document.getElementById('pct');
-    const progressFillEl = document.getElementById('progressFill');
-
-    const imgExts = ['.jpg', '.jpeg', '.png', '.webp'];
-
-    function isConvertToJpg() {
-      const checked = document.querySelector('input[name="outputFmt"]:checked');
-      return checked ? checked.value === 'jpg' : true;
-    }
-
-    function syncFormatUI() {
-      const toJpg = isConvertToJpg();
-      optKeep.classList.toggle('selected', !toJpg);
-      optJpg.classList.toggle('selected', toJpg);
-      qualityBox.classList.toggle('disabled', !toJpg);
-    }
-
-    document.querySelectorAll('input[name="outputFmt"]').forEach(r => {
-      r.addEventListener('change', () => {
-        syncFormatUI();
-        renderPreview();
+      zone.addEventListener('dragover', e => {
+        e.preventDefault();
+        zone.classList.add('dragover');
       });
-    });
-
-    function getTargetExt(ext) {
-      if (isConvertToJpg() && ext === '.png') return '.jpg';
-      return ext || '.jpg';
-    }
-
-    function buildNewName(index, ext) {
-      const base = baseInput.value.trim() || 'Foto';
-      const start = Math.max(0, parseInt(startInput.value, 10) || 0);
-      const pad = Math.min(4, Math.max(1, parseInt(padInput.value, 10) || 2));
-      const sep = sepSelect.value;
-      const num = String(start + index).padStart(pad, '0');
-      return `${base}${sep}${num}${getTargetExt(ext)}`;
-    }
-
-    function setProgress(current, total) {
-      const pct = total ? Math.round((current / total) * 100) : 0;
-      progressFillEl.style.width = `${pct}%`;
-      pctEl.textContent = `${pct}%`;
-    }
-
-    function renderPreview(statuses = []) {
-      syncFormatUI();
-      const q = Number(qualityInput.value).toFixed(2);
-      qValEl.textContent = q;
-      const sampleExt = isConvertToJpg() ? '.jpg' : '.png';
-      liveSampleEl.textContent = `Preview: ${buildNewName(0, sampleExt)}`;
-
-      if (!items.length) {
-        previewEl.innerHTML = '<tr><td colspan="4" class="empty">Pilih folder atau file foto untuk melihat preview.</td></tr>';
-        return;
-      }
-
-      previewEl.innerHTML = '';
-      items.forEach((it, i) => {
-        const nextName = buildNewName(i, it.ext);
-        const defaultLabel = (isConvertToJpg() && it.ext === '.png') ? 'PNG → JPG' : 'Tetap Asli';
-        const label = statuses[i] || defaultLabel;
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${i + 1}</td>
-          <td>${it.name}</td>
-          <td>${nextName}</td>
-          <td><span class="${badgeClass(label)}">${label}</span></td>
-        `;
-        previewEl.appendChild(tr);
-      });
-    }
-
-    async function convertPngBlobToJpg(blob, quality) {
-      let bitmap = null;
-      let canvas = null;
-      try {
-        bitmap = await createImageBitmap(blob);
-        canvas = document.createElement('canvas');
-        canvas.width = bitmap.width;
-        canvas.height = bitmap.height;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(bitmap, 0, 0);
-
-        return await new Promise((resolve, reject) => {
-          canvas.toBlob(
-            (out) => out ? resolve(out) : reject(new Error('Gagal encode JPG')),
-            'image/jpeg',
-            quality
-          );
-        });
-      } finally {
-        if (bitmap && typeof bitmap.close === 'function') bitmap.close();
-        if (canvas) { canvas.width = 0; canvas.height = 0; }
-      }
-    }
-
-    document.getElementById('pickFolder').addEventListener('click', async () => {
-      if (!window.showDirectoryPicker) {
-        alert('Browser ini belum mendukung rename langsung folder. Pakai "Pilih File (HP / ZIP)" atau Chrome/Edge.');
-        return;
-      }
-      dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
-      const found = [];
-      for await (const [name, handle] of dirHandle.entries()) {
-        if (handle.kind !== 'file') continue;
-        const { ext } = splitExt(name);
-        if (imgExts.includes(ext)) found.push({ name, ext, handle });
-      }
-      found.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-      items = found;
-      mode = 'folder';
-      setProgress(0, items.length);
-      statusEl.textContent = `${items.length} file siap (mode folder).`;
-      renderPreview();
-    });
-
-    const fileInput = document.createElement('input');
-    fileInput.type = 'file';
-    fileInput.multiple = true;
-    fileInput.accept = '.jpg,.jpeg,.png,.webp';
-    fileInput.addEventListener('change', () => {
-      const files = Array.from(fileInput.files || []);
-      files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-      items = files.map(file => ({ name: file.name, ext: splitExt(file.name).ext, file }));
-      mode = 'files';
-      setProgress(0, items.length);
-      statusEl.textContent = `${items.length} file siap (mode ZIP).`;
-      renderPreview();
-    });
-    document.getElementById('pickFiles').addEventListener('click', () => fileInput.click());
-
-    [baseInput, startInput, padInput, sepSelect, qualityInput].forEach(el => {
-      el.addEventListener('input', () => renderPreview());
-      el.addEventListener('change', () => renderPreview());
-    });
-
-    document.getElementById('runRename').addEventListener('click', async () => {
-      if (!items.length) return alert('Pilih folder atau file dulu.');
-      const toJpg = isConvertToJpg();
-      const quality = parseFloat(qualityInput.value) || 0.85;
-      const statuses = items.map(() => 'Menunggu');
-      renderPreview(statuses);
-
-      if (mode === 'folder') {
-        let ok = 0;
-        for (let i = 0; i < items.length; i++) {
-          const it = items[i];
-          const targetName = buildNewName(i, it.ext);
-          const shouldConvert = toJpg && it.ext === '.png';
-          statuses[i] = 'Proses...';
-          statusEl.textContent = `Memproses ${i + 1}/${items.length}...`;
-          renderPreview(statuses);
-
-          try {
-            const srcFile = await it.handle.getFile();
-            let outBlob = srcFile;
-            let finalName = targetName;
-            if (shouldConvert) {
-              try {
-                outBlob = await convertPngBlobToJpg(srcFile, quality);
-              } catch {
-                finalName = `${buildNewName(i, '.png').replace(/\.jpg$/i, '')}.png`;
-                outBlob = srcFile;
-              }
-            }
-            const newHandle = await dirHandle.getFileHandle(finalName, { create: true });
-            const writable = await newHandle.createWritable();
-            await writable.write(outBlob);
-            await writable.close();
-            if (it.name !== finalName) await dirHandle.removeEntry(it.name);
-            it.name = finalName;
-            it.ext = splitExt(finalName).ext;
-            statuses[i] = 'Selesai';
-            ok++;
-          } catch {
-            statuses[i] = 'Gagal';
-          }
-          setProgress(i + 1, items.length);
-          renderPreview(statuses);
-          await new Promise(r => setTimeout(r, 40));
+      zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files.length) {
+          onFiles(Array.from(e.dataTransfer.files));
         }
-        statusEl.textContent = `Selesai! ${ok}/${items.length} file diproses langsung di folder.`;
-      } else {
-        const zip = new JSZip();
-        const folderName = (baseInput.value.trim() || 'hasil-rename').replace(/[\\/:*?"<>|]/g, '_');
-        const folder = zip.folder(folderName);
-        let ok = 0;
-
-        for (let i = 0; i < items.length; i++) {
-          const it = items[i];
-          const targetName = buildNewName(i, it.ext);
-          const shouldConvert = toJpg && it.ext === '.png';
-          statuses[i] = 'Proses...';
-          statusEl.textContent = `Menyiapkan ${i + 1}/${items.length}...`;
-          renderPreview(statuses);
-
-          try {
-            let outBlob = it.file;
-            let finalName = targetName;
-            if (shouldConvert) {
-              try {
-                outBlob = await convertPngBlobToJpg(it.file, quality);
-              } catch {
-                finalName = `${buildNewName(i, '.png').replace(/\.jpg$/i, '')}.png`;
-                outBlob = it.file;
-              }
-            }
-            const buf = await outBlob.arrayBuffer();
-            const originalDate = it.file.lastModified ? new Date(it.file.lastModified) : new Date();
-            folder.file(finalName, buf, { date: originalDate });
-            statuses[i] = 'Masuk ZIP';
-            ok++;
-          } catch {
-            statuses[i] = 'Gagal';
-          }
-          setProgress(i + 1, items.length);
-          renderPreview(statuses);
-          await new Promise(r => setTimeout(r, 40));
-        }
-
-        statusEl.textContent = `Mengemas ZIP (${ok}/${items.length} file)...`;
-        const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
-        const url = URL.createObjectURL(zipBlob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${folderName}.zip`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-        statusEl.textContent = `Selesai! ${folderName}.zip (${ok}/${items.length} file) siap diunduh.`;
-      }
-    });
-
-    renderPreview();
-
-    /* =========================
-       TAB 2: IMAGE / VIDEO TO ZIP HD
-    ========================= */
-    let zipItems = [];
-
-    const zipNameInput = document.getElementById('zipName');
-    const zipSortSelect = document.getElementById('zipSort');
-    const zipStatusEl = document.getElementById('zipStatus');
-    const zipPctEl = document.getElementById('zipPct');
-    const zipProgressFillEl = document.getElementById('zipProgressFill');
-    const zipPreviewEl = document.getElementById('zipPreview');
-    const clearZipBtn = document.getElementById('clearZipImages');
-    const makeZipBtn = document.getElementById('makeZipHd');
-
-    function setZipProgress(current, total) {
-      const pct = total ? Math.round((current / total) * 100) : 0;
-      zipProgressFillEl.style.width = `${pct}%`;
-      zipPctEl.textContent = `${pct}%`;
-    }
-
-    function getSortedZipItems() {
-      const copy = [...zipItems];
-      if (zipSortSelect.value === 'name') {
-        copy.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-      } else if (zipSortSelect.value === 'date') {
-        copy.sort((a, b) => (a.lastModified || 0) - (b.lastModified || 0));
-      }
-      return copy;
-    }
-
-    function renderZipPreview(statuses = []) {
-      const list = getSortedZipItems();
-      clearZipBtn.disabled = list.length === 0;
-      makeZipBtn.disabled = list.length === 0;
-
-      if (!list.length) {
-        zipPreviewEl.innerHTML = '<tr><td colspan="5" class="empty">Pilih foto atau video untuk membuat arsip ZIP kualitas HD asli.</td></tr>';
-        return;
-      }
-
-      zipPreviewEl.innerHTML = '';
-      list.forEach((file, i) => {
-        const label = statuses[i] || 'Siap HD';
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${i + 1}</td>
-          <td>${file.name}</td>
-          <td>${formatDate(file.lastModified)}</td>
-          <td>${formatBytes(file.size)}</td>
-          <td><span class="${badgeClass(label)}">${label}</span></td>
-        `;
-        zipPreviewEl.appendChild(tr);
       });
-    }
-
-    const zipFileInput = document.createElement('input');
-    zipFileInput.type = 'file';
-    zipFileInput.multiple = true;
-    zipFileInput.accept = 'image/*,video/*';
-
-    document.getElementById('pickZipImages').addEventListener('click', () => zipFileInput.click());
-
-    zipFileInput.addEventListener('change', () => {
-      const files = Array.from(zipFileInput.files || []);
-      if (!files.length) return;
-      zipItems = files;
-      const totalBytes = zipItems.reduce((sum, f) => sum + f.size, 0);
-      setZipProgress(0, zipItems.length);
-      zipStatusEl.textContent = `${zipItems.length} file siap (${formatBytes(totalBytes)} total, kualitas & tanggal asli).`;
-      renderZipPreview();
-    });
-
-    zipSortSelect.addEventListener('change', () => renderZipPreview());
-
-    clearZipBtn.addEventListener('click', () => {
-      zipItems = [];
-      zipFileInput.value = '';
-      setZipProgress(0, 0);
-      zipStatusEl.textContent = 'Belum ada file dipilih.';
-      renderZipPreview();
-    });
-
-    makeZipBtn.addEventListener('click', async () => {
-      const list = getSortedZipItems();
-      if (!list.length) return alert('Pilih foto atau video terlebih dahulu.');
-
-      const zipName = (zipNameInput.value.trim() || 'Koleksi_HD').replace(/[\\/:*?"<>|]/g, '_');
-      const zip = new JSZip();
-      const folder = zip.folder(zipName);
-      const statuses = list.map(() => 'Menunggu');
-      renderZipPreview(statuses);
-
-      let ok = 0;
-      for (let i = 0; i < list.length; i++) {
-        const file = list[i];
-        statuses[i] = 'Proses...';
-        zipStatusEl.textContent = `Memasukkan ${i + 1}/${list.length}: ${file.name}...`;
-        renderZipPreview(statuses);
-
-        try {
-          const buf = await file.arrayBuffer();
-          const originalDate = file.lastModified ? new Date(file.lastModified) : new Date();
-          folder.file(file.name, buf, { date: originalDate });
-          statuses[i] = 'Masuk ZIP';
-          ok++;
-        } catch {
-          statuses[i] = 'Gagal';
+      input.addEventListener('change', () => {
+        if (input.files && input.files.length) {
+          onFiles(Array.from(input.files));
         }
-        setZipProgress(i + 1, list.length);
-        renderZipPreview(statuses);
-      }
+      });
+    };
 
-      zipStatusEl.textContent = `Mengemas ${zipName}.zip (${ok}/${list.length} file)...`;
-      const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
-      const url = URL.createObjectURL(zipBlob);
+    // Helper: Progress & Download
+    const setProgress = (prefix, pct, text) => {
+      const box = document.getElementById(prefix + '-progress');
+      box.classList.add('show');
+      document.getElementById(prefix + '-progress-bar').style.width = pct + '%';
+      document.getElementById(prefix + '-progress-pct').textContent = Math.round(pct) + '%';
+      if (text) document.getElementById(prefix + '-progress-text').textContent = text;
+    };
+
+    const setStatus = (prefix, msg, isError = false) => {
+      const el = document.getElementById(prefix + '-status');
+      el.textContent = msg;
+      el.classList.toggle('error', isError);
+    };
+
+    const downloadBlob = (blob, filename) => {
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${zipName}.zip`;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-      zipStatusEl.textContent = `Selesai! ${zipName}.zip (${ok}/${list.length} file, ${formatBytes(zipBlob.size)}) siap diunduh.`;
-    });
-
-    renderZipPreview();
-
-    /* =========================
-       TAB 3: IMAGE TO PDF
-    ========================= */
-    let pdfItems = [];
-
-    const pdfNameInput = document.getElementById('pdfName');
-    const pdfPageSizeSelect = document.getElementById('pdfPageSize');
-    const pdfOrientationSelect = document.getElementById('pdfOrientation');
-    const pdfFitModeSelect = document.getElementById('pdfFitMode');
-    const pdfGapMmInput = document.getElementById('pdfGapMm');
-    const pdfMarginInput = document.getElementById('pdfMargin');
-    const pdfSortSelect = document.getElementById('pdfSort');
-    const pdfQualityInput = document.getElementById('pdfQuality');
-    const pdfQValEl = document.getElementById('pdfQVal');
-    const pdfQualityBox = document.getElementById('pdfQualityBox');
-    const optPdfHd = document.getElementById('optPdfHd');
-    const optPdfCompress = document.getElementById('optPdfCompress');
-    const pdfStatusEl = document.getElementById('pdfStatus');
-    const pdfPctEl = document.getElementById('pdfPct');
-    const pdfProgressFillEl = document.getElementById('pdfProgressFill');
-    const pdfPreviewEl = document.getElementById('pdfPreview');
-    const clearPdfBtn = document.getElementById('clearPdfImages');
-    const makePdfBtn = document.getElementById('makePdf');
-
-    function isPdfCompress() {
-      const checked = document.querySelector('input[name="pdfMode"]:checked');
-      return checked ? checked.value === 'compress' : false;
-    }
-
-    function syncPdfModeUI() {
-      const compress = isPdfCompress();
-      optPdfHd.classList.toggle('selected', !compress);
-      optPdfCompress.classList.toggle('selected', compress);
-      pdfQualityBox.classList.toggle('disabled', !compress);
-      pdfQValEl.textContent = Number(pdfQualityInput.value).toFixed(2);
-    }
-
-    document.querySelectorAll('input[name="pdfMode"]').forEach(r => {
-      r.addEventListener('change', syncPdfModeUI);
-    });
-    pdfQualityInput.addEventListener('input', syncPdfModeUI);
-    syncPdfModeUI();
-
-    function setPdfProgress(current, total) {
-      const pct = total ? Math.round((current / total) * 100) : 0;
-      pdfProgressFillEl.style.width = `${pct}%`;
-      pdfPctEl.textContent = `${pct}%`;
-    }
-
-    function getSortedPdfItems() {
-      const copy = [...pdfItems];
-      const sort = pdfSortSelect.value;
-      if (sort === 'name') {
-        copy.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-      } else if (sort === 'name_desc') {
-        copy.sort((a, b) => b.name.localeCompare(a.name, undefined, { numeric: true }));
-      } else if (sort === 'date') {
-        copy.sort((a, b) => (a.lastModified || 0) - (b.lastModified || 0));
-      } else if (sort === 'date_desc') {
-        copy.sort((a, b) => (b.lastModified || 0) - (a.lastModified || 0));
-      } else if (sort === 'keep_rev') {
-        copy.reverse();
-      }
-      return copy;
-    }
-
-    function renderPdfPreview(statuses = []) {
-      const list = getSortedPdfItems();
-      clearPdfBtn.disabled = list.length === 0;
-      makePdfBtn.disabled = list.length === 0;
-
-      if (!list.length) {
-        pdfPreviewEl.innerHTML = '<tr><td colspan="5" class="empty">Pilih gambar untuk digabungkan menjadi file PDF.</td></tr>';
-        return;
-      }
-
-      pdfPreviewEl.innerHTML = '';
-      list.forEach((file, i) => {
-        const label = statuses[i] || 'Siap';
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${i + 1}</td>
-          <td>${file.name}</td>
-          <td>${formatDate(file.lastModified)}</td>
-          <td>${formatBytes(file.size)}</td>
-          <td><span class="${badgeClass(label)}">${label}</span></td>
-        `;
-        pdfPreviewEl.appendChild(tr);
-      });
-    }
-
-    const pdfFileInput = document.createElement('input');
-    pdfFileInput.type = 'file';
-    pdfFileInput.multiple = true;
-    pdfFileInput.accept = 'image/png,image/jpeg,image/webp';
-
-    document.getElementById('pickPdfImages').addEventListener('click', () => pdfFileInput.click());
-
-    pdfFileInput.addEventListener('change', () => {
-      const files = Array.from(pdfFileInput.files || []);
-      if (!files.length) return;
-      pdfItems = files;
-      const totalBytes = pdfItems.reduce((sum, f) => sum + f.size, 0);
-      setPdfProgress(0, pdfItems.length);
-      pdfStatusEl.textContent = `${pdfItems.length} gambar siap (${formatBytes(totalBytes)} total).`;
-      renderPdfPreview();
-    });
-
-    pdfSortSelect.addEventListener('change', () => renderPdfPreview());
-
-    clearPdfBtn.addEventListener('click', () => {
-      pdfItems = [];
-      pdfFileInput.value = '';
-      setPdfProgress(0, 0);
-      pdfStatusEl.textContent = 'Belum ada gambar dipilih.';
-      renderPdfPreview();
-    });
-
-    function readFileAsDataURL(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function loadImageData(file, compress, quality) {
-      return new Promise(async (resolve, reject) => {
-        try {
-          const bitmap = await createImageBitmap(file);
-          const w = bitmap.width;
-          const h = bitmap.height;
-
-          if (!compress && (file.type === 'image/jpeg' || file.type === 'image/png')) {
-            const dataUrl = await readFileAsDataURL(file);
-            bitmap.close();
-            return resolve({
-              dataUrl,
-              format: file.type === 'image/png' ? 'PNG' : 'JPEG',
-              width: w,
-              height: h
-            });
-          }
-
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, w, h);
-          ctx.drawImage(bitmap, 0, 0);
-          bitmap.close();
-
-          const dataUrl = canvas.toDataURL('image/jpeg', compress ? quality : 0.98);
-          canvas.width = 0;
-          canvas.height = 0;
-          resolve({ dataUrl, format: 'JPEG', width: w, height: h });
-        } catch (err) {
-          reject(err);
-        }
-      });
-    }
-
-    function getPaperDimensionsMm(pageSize, orientation, imgW, imgH) {
-      if (pageSize === 'fit_width') {
-        const fixedW = 210;
-        const scaledH = fixedW * (imgH / imgW);
-        return { w: fixedW, h: scaledH, orient: scaledH >= fixedW ? 'p' : 'l' };
-      }
-
-      const sizes = {
-        a4: [210, 297],
-        f4: [215, 330],
-        letter: [215.9, 279.4]
-      };
-      const base = sizes[pageSize] || sizes.a4;
-      let orient = orientation;
-      if (orient === 'auto') orient = imgW > imgH ? 'l' : 'p';
-
-      return {
-        w: orient === 'l' ? base[1] : base[0],
-        h: orient === 'l' ? base[0] : base[1],
-        orient
-      };
-    }
-
-    makePdfBtn.addEventListener('click', async () => {
-      const list = getSortedPdfItems();
-      if (!list.length) return alert('Pilih gambar terlebih dahulu.');
-      if (!window.jspdf || !window.jspdf.jsPDF) {
-        return alert('Library jsPDF gagal dimuat. Pastikan koneksi internet aktif saat membuka halaman.');
-      }
-
-      const { jsPDF } = window.jspdf;
-      const pdfName = (pdfNameInput.value.trim() || 'Dokumen_Viren').replace(/[\\/:*?"<>|]/g, '_');
-      const pageSize = pdfPageSizeSelect.value;
-      const orientation = pdfOrientationSelect.value;
-      const fitMode = pdfFitModeSelect.value;
-      const gapMm = Math.max(0, Math.min(10, parseFloat(pdfGapMmInput.value) || 0));
-      const margin = Math.max(0, Math.min(30, parseFloat(pdfMarginInput.value) || 0));
-      const compress = isPdfCompress();
-      const quality = parseFloat(pdfQualityInput.value) || 0.78;
-
-      const statuses = list.map(() => 'Menunggu');
-      renderPdfPreview(statuses);
-
-      let doc = null;
-      let ok = 0;
-
-      if (pageSize === 'long_strip') {
-        const fixedW = 210;
-        const MAX_PAGE_H = 4500;
-        const pages = [];
-        let currentPage = { imgs: [], totalH: 0 };
-
-        for (let i = 0; i < list.length; i++) {
-          const file = list[i];
-          statuses[i] = 'Membaca...';
-          pdfStatusEl.textContent = `Membaca & menyusun ${i + 1}/${list.length}: ${file.name}...`;
-          renderPdfPreview(statuses);
-          try {
-            const img = await loadImageData(file, compress, quality);
-            const scaledH = fixedW * (img.height / img.width);
-            const extraGap = currentPage.imgs.length > 0 ? gapMm : 0;
-
-            if (currentPage.imgs.length > 0 && currentPage.totalH + extraGap + scaledH > MAX_PAGE_H) {
-              pages.push(currentPage);
-              currentPage = { imgs: [], totalH: 0 };
-            }
-
-            currentPage.imgs.push({ img, h: scaledH });
-            currentPage.totalH += (currentPage.imgs.length > 1 ? gapMm : 0) + scaledH;
-            statuses[i] = 'OK';
-            ok++;
-          } catch {
-            statuses[i] = 'Gagal';
-          }
-          setPdfProgress(i + 1, list.length);
-          renderPdfPreview(statuses);
-          await new Promise(r => setTimeout(r, 10));
-        }
-
-        if (currentPage.imgs.length > 0) {
-          pages.push(currentPage);
-        }
-
-        if (pages.length > 0) {
-          pdfStatusEl.textContent = `Menyusun ${ok} gambar ke dalam ${pages.length} halaman panjang (celah ${gapMm} mm)...`;
-          pages.forEach((pg, idx) => {
-            if (idx === 0) {
-              doc = new jsPDF({
-                orientation: pg.totalH >= fixedW ? 'p' : 'l',
-                unit: 'mm',
-                format: [fixedW, pg.totalH]
-              });
-            } else {
-              doc.addPage([fixedW, pg.totalH], pg.totalH >= fixedW ? 'p' : 'l');
-            }
-
-            if (gapMm > 0) {
-              doc.setFillColor(0, 0, 0);
-              doc.rect(0, 0, fixedW, pg.totalH, 'F');
-            }
-
-            let curY = 0;
-            for (const item of pg.imgs) {
-              doc.addImage(
-                item.img.dataUrl,
-                item.img.format,
-                0,
-                curY,
-                fixedW,
-                item.h,
-                undefined,
-                compress ? 'FAST' : 'NONE'
-              );
-              curY += item.h + gapMm;
-            }
-          });
-          doc.save(`${pdfName}.pdf`);
-          pdfStatusEl.textContent = `Selesai! ${pdfName}.pdf (${ok}/${list.length} gambar, ${pages.length} halaman panjang, celah ${gapMm} mm) berhasil diunduh.`;
-        } else {
-          pdfStatusEl.textContent = 'Gagal membuat PDF.';
-        }
-        return;
-      }
-
-      for (let i = 0; i < list.length; i++) {
-        const file = list[i];
-        statuses[i] = 'Proses...';
-        pdfStatusEl.textContent = `Memproses halaman ${i + 1}/${list.length}: ${file.name}...`;
-        renderPdfPreview(statuses);
-
-        try {
-          const img = await loadImageData(file, compress, quality);
-          const page = getPaperDimensionsMm(pageSize, orientation, img.width, img.height);
-
-          if (!doc) {
-            doc = new jsPDF({ orientation: page.orient, unit: 'mm', format: [page.w, page.h] });
-          } else {
-            doc.addPage([page.w, page.h], page.orient);
-          }
-
-          if (pageSize === 'fit_width') {
-            doc.addImage(img.dataUrl, img.format, 0, 0, page.w, page.h, undefined, compress ? 'FAST' : 'NONE');
-          } else {
-            const availW = Math.max(1, page.w - margin * 2);
-            const availH = Math.max(1, page.h - margin * 2);
-            const imgRatio = img.width / img.height;
-            const pageRatio = availW / availH;
-
-            let drawW, drawH;
-            if (fitMode === 'cover') {
-              if (imgRatio > pageRatio) {
-                drawH = availH;
-                drawW = availH * imgRatio;
-              } else {
-                drawW = availW;
-                drawH = availW / imgRatio;
-              }
-            } else {
-              if (imgRatio > pageRatio) {
-                drawW = availW;
-                drawH = availW / imgRatio;
-              } else {
-                drawH = availH;
-                drawW = availH * imgRatio;
-              }
-            }
-
-            const x = margin + (availW - drawW) / 2;
-            const y = margin + (availH - drawH) / 2;
-            doc.addImage(img.dataUrl, img.format, x, y, drawW, drawH, undefined, compress ? 'FAST' : 'NONE');
-          }
-
-          statuses[i] = 'OK';
-          ok++;
-        } catch {
-          statuses[i] = 'Gagal';
-        }
-
-        setPdfProgress(i + 1, list.length);
-        renderPdfPreview(statuses);
-        await new Promise(r => setTimeout(r, 20));
-      }
-
-      if (doc && ok > 0) {
-        pdfStatusEl.textContent = `Menyimpan ${pdfName}.pdf (${ok}/${list.length} halaman)...`;
-        doc.save(`${pdfName}.pdf`);
-        pdfStatusEl.textContent = `Selesai! ${pdfName}.pdf (${ok}/${list.length} halaman) berhasil diunduh.`;
-      } else {
-        pdfStatusEl.textContent = 'Gagal membuat PDF.';
-      }
-    });
-
-    renderPdfPreview();
-
-    /* =========================
-       TAB 4: PDF TO IMAGE HD
-    ========================= */
-    let p2iPdfDoc = null;
-    let p2iTotalPages = 0;
-
-    const p2iNameInput = document.getElementById('p2iName');
-    const p2iScaleSelect = document.getElementById('p2iScale');
-    const p2iFormatSelect = document.getElementById('p2iFormat');
-    const p2iQualityBox = document.getElementById('p2iQualityBox');
-    const p2iQualityInput = document.getElementById('p2iQuality');
-    const p2iQValEl = document.getElementById('p2iQVal');
-    const p2iStatusEl = document.getElementById('p2iStatus');
-    const p2iPctEl = document.getElementById('p2iPct');
-    const p2iProgressFillEl = document.getElementById('p2iProgressFill');
-    const p2iPreviewEl = document.getElementById('p2iPreview');
-    const clearP2iBtn = document.getElementById('clearP2i');
-    const runP2iBtn = document.getElementById('runP2i');
-
-    function syncP2iUI() {
-      const isJpg = p2iFormatSelect.value === 'jpg';
-      p2iQualityBox.classList.toggle('disabled', !isJpg);
-      p2iQValEl.textContent = Number(p2iQualityInput.value).toFixed(2);
-      renderP2iPreview();
-    }
-
-    p2iFormatSelect.addEventListener('change', syncP2iUI);
-    p2iQualityInput.addEventListener('input', () => {
-      p2iQValEl.textContent = Number(p2iQualityInput.value).toFixed(2);
-    });
-    p2iNameInput.addEventListener('input', () => renderP2iPreview());
-
-    function setP2iProgress(current, total) {
-      const pct = total ? Math.round((current / total) * 100) : 0;
-      p2iProgressFillEl.style.width = `${pct}%`;
-      p2iPctEl.textContent = `${pct}%`;
-    }
-
-    function renderP2iPreview(statuses = [], dims = []) {
-      clearP2iBtn.disabled = !p2iPdfDoc;
-      runP2iBtn.disabled = !p2iPdfDoc;
-
-      if (!p2iPdfDoc || p2iTotalPages === 0) {
-        p2iPreviewEl.innerHTML = '<tr><td colspan="4" class="empty">Pilih file PDF untuk diekstrak menjadi gambar HD.</td></tr>';
-        return;
-      }
-
-      const base = (p2iNameInput.value.trim() || 'Halaman_HD').replace(/[\\/:*?"<>|]/g, '_');
-      const ext = p2iFormatSelect.value;
-      const pad = Math.max(2, String(p2iTotalPages).length);
-
-      p2iPreviewEl.innerHTML = '';
-      for (let i = 1; i <= p2iTotalPages; i++) {
-        const label = statuses[i - 1] || 'Siap';
-        const dim = dims[i - 1] || '-';
-        const outName = `${base}_${String(i).padStart(pad, '0')}.${ext}`;
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${i}</td>
-          <td>${outName}</td>
-          <td>${dim}</td>
-          <td><span class="${badgeClass(label)}">${label}</span></td>
-        `;
-        p2iPreviewEl.appendChild(tr);
-      }
-    }
-
-    const p2iFileInput = document.createElement('input');
-    p2iFileInput.type = 'file';
-    p2iFileInput.accept = 'application/pdf';
-    document.getElementById('pickP2iPdf').addEventListener('click', () => p2iFileInput.click());
-
-    p2iFileInput.addEventListener('change', async () => {
-      const file = p2iFileInput.files && p2iFileInput.files[0];
-      if (!file) return;
-      if (!window.pdfjsLib) {
-        return alert('Library PDF.js gagal dimuat. Pastikan koneksi internet aktif saat membuka halaman.');
-      }
-
-      p2iStatusEl.textContent = `Membaca file PDF: ${file.name}...`;
-      try {
-        const buf = await file.arrayBuffer();
-        p2iPdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
-        p2iTotalPages = p2iPdfDoc.numPages;
-        p2iNameInput.value = splitExt(file.name).stem;
-        setP2iProgress(0, p2iTotalPages);
-        p2iStatusEl.textContent = `Siap: ${file.name} (${p2iTotalPages} halaman).`;
-        renderP2iPreview();
-      } catch (err) {
-        p2iPdfDoc = null;
-        p2iTotalPages = 0;
-        p2iStatusEl.textContent = `Gagal membaca PDF: ${err.message}`;
-        renderP2iPreview();
-      }
-    });
-
-    clearP2iBtn.addEventListener('click', () => {
-      p2iPdfDoc = null;
-      p2iTotalPages = 0;
-      p2iFileInput.value = '';
-      setP2iProgress(0, 0);
-      p2iStatusEl.textContent = 'Belum ada file PDF dipilih.';
-      renderP2iPreview();
-    });
-
-    runP2iBtn.addEventListener('click', async () => {
-      if (!p2iPdfDoc || p2iTotalPages === 0) return;
-      const scale = parseFloat(p2iScaleSelect.value) || 2;
-      const fmt = p2iFormatSelect.value;
-      const mime = fmt === 'jpg' ? 'image/jpeg' : 'image/png';
-      const quality = parseFloat(p2iQualityInput.value) || 0.95;
-      const base = (p2iNameInput.value.trim() || 'Halaman_HD').replace(/[\\/:*?"<>|]/g, '_');
-      const pad = Math.max(2, String(p2iTotalPages).length);
-
-      const zip = new JSZip();
-      const folder = zip.folder(`${base}_HD`);
-      const statuses = Array(p2iTotalPages).fill('Menunggu');
-      const dims = Array(p2iTotalPages).fill('-');
-      renderP2iPreview(statuses, dims);
-
-      let ok = 0;
-      for (let i = 1; i <= p2iTotalPages; i++) {
-        statuses[i - 1] = 'Merender...';
-        p2iStatusEl.textContent = `Merender halaman ${i}/${p2iTotalPages} (${scale}× HD)...`;
-        renderP2iPreview(statuses, dims);
-
-        try {
-          const page = await p2iPdfDoc.getPage(i);
-          const viewport = page.getViewport({ scale });
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.ceil(viewport.width);
-          canvas.height = Math.ceil(viewport.height);
-          const ctx = canvas.getContext('2d');
-
-          if (fmt === 'jpg') {
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-          }
-
-          await page.render({ canvasContext: ctx, viewport }).promise;
-          dims[i - 1] = `${canvas.width}×${canvas.height}`;
-
-          const blob = await new Promise((resolve, reject) => {
-            canvas.toBlob(b => b ? resolve(b) : reject(new Error('Gagal encode')), mime, fmt === 'jpg' ? quality : undefined);
-          });
-
-          const outName = `${base}_${String(i).padStart(pad, '0')}.${fmt}`;
-          folder.file(outName, blob);
-          canvas.width = 0;
-          canvas.height = 0;
-          statuses[i - 1] = 'Masuk ZIP';
-          ok++;
-        } catch {
-          statuses[i - 1] = 'Gagal';
-        }
-
-        setP2iProgress(i, p2iTotalPages);
-        renderP2iPreview(statuses, dims);
-        await new Promise(r => setTimeout(r, 20));
-      }
-
-      if (ok > 0) {
-        p2iStatusEl.textContent = `Mengemas ${base}_HD.zip (${ok}/${p2iTotalPages} halaman)...`;
-        const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
-        const url = URL.createObjectURL(zipBlob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${base}_HD.zip`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-        p2iStatusEl.textContent = `Selesai! ${base}_HD.zip (${ok}/${p2iTotalPages} halaman, ${formatBytes(zipBlob.size)}) berhasil diunduh.`;
-      } else {
-        p2iStatusEl.textContent = 'Gagal mengekstrak halaman PDF.';
-      }
-    });
-
-    syncP2iUI();
-
-    /* =========================
-       TAB 5: STATUS HD (ALA PURE STATUS)
-    ========================= */
-    let stSrcFile = null;
-    let stOutBlob = null;
-    let stOutName = 'status_hd.jpg';
-
-    const stPresetSelect = document.getElementById('stPreset');
-    const stSharpenSelect = document.getElementById('stSharpen');
-    const stFormatSelect = document.getElementById('stFormat');
-    const stQualityBox = document.getElementById('stQualityBox');
-    const stQualityInput = document.getElementById('stQuality');
-    const stQValEl = document.getElementById('stQVal');
-    const stStatusEl = document.getElementById('stStatus');
-    const stPctEl = document.getElementById('stPct');
-    const stProgressFillEl = document.getElementById('stProgressFill');
-    const stEmptyEl = document.getElementById('stEmpty');
-    const stPreviewImg = document.getElementById('stPreviewImg');
-    const stPreviewVid = document.getElementById('stPreviewVid');
-    const stMetaEl = document.getElementById('stMeta');
-    const runStOptBtn = document.getElementById('runStOpt');
-    const dlStOutBtn = document.getElementById('dlStOut');
-    const shareStWaBtn = document.getElementById('shareStWa');
-
-    function syncStUI() {
-      const isJpg = stFormatSelect.value === 'image/jpeg';
-      const isVideoPreset = stPresetSelect.value === 'wa_video';
-      stQualityBox.classList.toggle('disabled', !isJpg || isVideoPreset);
-      stQValEl.textContent = Number(stQualityInput.value).toFixed(2);
-    }
-
-    stPresetSelect.addEventListener('change', syncStUI);
-    stFormatSelect.addEventListener('change', syncStUI);
-    stQualityInput.addEventListener('input', syncStUI);
-    syncStUI();
-
-    function setStProgress(pct) {
-      stProgressFillEl.style.width = `${pct}%`;
-      stPctEl.textContent = `${pct}%`;
-    }
-
-    function applyMildSharpen(ctx, w, h, amount) {
-      if (!amount || amount <= 0) return;
-      const imgData = ctx.getImageData(0, 0, w, h);
-      const src = imgData.data;
-      const out = new Uint8ClampedArray(src);
-      const k = amount;
-      const center = 1 + 4 * k;
-
-      for (let y = 1; y < h - 1; y++) {
-        for (let x = 1; x < w - 1; x++) {
-          const i = (y * w + x) * 4;
-          const up = i - w * 4;
-          const dn = i + w * 4;
-          const lt = i - 4;
-          const rt = i + 4;
-          for (let c = 0; c < 3; c++) {
-            const val = src[i + c] * center - k * (src[up + c] + src[dn + c] + src[lt + c] + src[rt + c]);
-            out[i + c] = Math.max(0, Math.min(255, val));
-          }
-        }
-      }
-      imgData.data.set(out);
-      ctx.putImageData(imgData, 0, 0);
-    }
-
-    const stFileInput = document.createElement('input');
-    stFileInput.type = 'file';
-    stFileInput.accept = 'image/*,video/*';
-    document.getElementById('pickStMedia').addEventListener('click', () => stFileInput.click());
-
-    stFileInput.addEventListener('change', () => {
-      const file = stFileInput.files && stFileInput.files[0];
-      if (!file) return;
-      stSrcFile = file;
-      stOutBlob = null;
-      dlStOutBtn.disabled = true;
-      shareStWaBtn.disabled = true;
-      runStOptBtn.disabled = false;
-      setStProgress(0);
-
-      const url = URL.createObjectURL(file);
-      stEmptyEl.style.display = 'none';
-      if (file.type.startsWith('video/')) {
-        stPresetSelect.value = 'wa_video';
-        stPreviewImg.style.display = 'none';
-        stPreviewVid.style.display = 'block';
-        stPreviewVid.src = url;
-      } else {
-        if (stPresetSelect.value === 'wa_video') stPresetSelect.value = 'wa_1600';
-        stPreviewVid.style.display = 'none';
-        stPreviewImg.style.display = 'block';
-        stPreviewImg.src = url;
-      }
-      syncStUI();
-      stMetaEl.innerHTML = `<span class="badge">Asli: ${formatBytes(file.size)}</span>`;
-      stStatusEl.textContent = `Siap dioptimalkan: ${file.name}`;
-    });
-
-    runStOptBtn.addEventListener('click', async () => {
-      if (!stSrcFile) return;
-      runStOptBtn.disabled = true;
-      setStProgress(10);
-
-      if (stSrcFile.type.startsWith('video/')) {
-        stStatusEl.textContent = 'Mengoptimalkan video HD (dengan audio asli)... Mohon tunggu hingga selesai.';
-        try {
-          const vid = document.createElement('video');
-          vid.src = URL.createObjectURL(stSrcFile);
-          vid.playsInline = true;
-          vid.crossOrigin = 'anonymous';
-          vid.muted = false;
-          vid.volume = 1;
-
-          await new Promise((res, rej) => {
-            vid.onloadedmetadata = res;
-            vid.onerror = rej;
-          });
-
-          // Pertahankan hingga 1080p (1920 px sisi terpanjang) agar tidak pecah
-          const maxSide = 1920;
-          let tw = vid.videoWidth;
-          let th = vid.videoHeight;
-          const scale = Math.min(1, maxSide / Math.max(tw, th));
-          tw = Math.round((tw * scale) / 2) * 2;
-          th = Math.round((th * scale) / 2) * 2;
-
-          const canvas = document.createElement('canvas');
-          canvas.width = tw;
-          canvas.height = th;
-          const ctx = canvas.getContext('2d');
-
-          // Gabungkan track video dari canvas + track audio dari video asli
-          const videoStream = canvas.captureStream(30);
-          let combinedTracks = [...videoStream.getVideoTracks()];
-
-          try {
-            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            const source = audioCtx.createMediaElementSource(vid);
-            const dest = audioCtx.createMediaStreamDestination();
-            source.connect(dest);
-            combinedTracks.push(...dest.stream.getAudioTracks());
-          } catch (e) {
-            if (vid.captureStream) {
-              combinedTracks.push(...vid.captureStream().getAudioTracks());
-            }
-          }
-
-          const finalStream = new MediaStream(combinedTracks);
-
-          const candidates = [
-            'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-            'video/webm;codecs=vp9,opus',
-            'video/webm;codecs=vp8,opus',
-            'video/webm'
-          ];
-          const mimeType = candidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
-          const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
-
-          const recorder = new MediaRecorder(finalStream, {
-            mimeType: mimeType || undefined,
-            videoBitsPerSecond: 6000000, // 6 Mbps agar tajam
-            audioBitsPerSecond: 128000
-          });
-
-          const chunks = [];
-          recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
-          const done = new Promise(resolve => { recorder.onstop = resolve; });
-
-          recorder.start();
-          await vid.play();
-
-          await new Promise(resolve => {
-            function draw() {
-              if (vid.ended || vid.paused) return resolve();
-              ctx.drawImage(vid, 0, 0, tw, th);
-              if (vid.duration) {
-                setStProgress(Math.min(95, Math.round((vid.currentTime / vid.duration) * 90) + 5));
-              }
-              requestAnimationFrame(draw);
-            }
-            draw();
-          });
-
-          recorder.stop();
-          await done;
-
-          stOutBlob = new Blob(chunks, { type: mimeType || 'video/webm' });
-          stOutName = `${splitExt(stSrcFile.name).stem}_StatusHD.${ext}`;
-          stPreviewVid.src = URL.createObjectURL(stOutBlob);
-          stPreviewVid.style.display = 'block';
-          setStProgress(100);
-          stMetaEl.innerHTML = `
-            <span class="badge">Asli: ${formatBytes(stSrcFile.size)}</span>
-            <span class="badge ok">Hasil: ${formatBytes(stOutBlob.size)} (${tw}×${th})</span>
-          `;
-          stStatusEl.textContent = `Selesai! Video Status HD (${ext.toUpperCase()}) dengan audio siap diunduh atau dibagikan.`;
-          dlStOutBtn.disabled = false;
-          shareStWaBtn.disabled = false;
-        } catch (err) {
-          stStatusEl.textContent = `Gagal mengoptimalkan video: ${err.message}`;
-        } finally {
-          runStOptBtn.disabled = false;
-        }
-        return;
-      }
-
-      // Mode Foto HD
-      stStatusEl.textContent = 'Mengoptimalkan foto untuk Status WhatsApp...';
-      try {
-        const bitmap = await createImageBitmap(stSrcFile);
-        const maxSide = stPresetSelect.value === 'wa_1280' ? 1280 : 1600;
-        let tw = bitmap.width;
-        let th = bitmap.height;
-        const scale = Math.min(1, maxSide / Math.max(tw, th));
-        tw = Math.round(tw * scale);
-        th = Math.round(th * scale);
-
-        setStProgress(40);
-        const canvas = document.createElement('canvas');
-        canvas.width = tw;
-        canvas.height = th;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#000000';
-        ctx.fillRect(0, 0, tw, th);
-        ctx.drawImage(bitmap, 0, 0, tw, th);
-        bitmap.close();
-
-        const sharpAmt = parseFloat(stSharpenSelect.value) || 0;
-        if (sharpAmt > 0) {
-          applyMildSharpen(ctx, tw, th, sharpAmt);
-        }
-
-        setStProgress(75);
-        const mime = stFormatSelect.value;
-        const ext = mime === 'image/png' ? 'png' : 'jpg';
-        const qual = parseFloat(stQualityInput.value) || 0.9;
-
-        stOutBlob = await new Promise((resolve, reject) => {
-          canvas.toBlob(b => b ? resolve(b) : reject(new Error('Gagal encode gambar')), mime, mime === 'image/jpeg' ? qual : undefined);
-        });
-
-        stOutName = `${splitExt(stSrcFile.name).stem}_StatusHD.${ext}`;
-        stPreviewImg.src = URL.createObjectURL(stOutBlob);
-        stPreviewImg.style.display = 'block';
-        canvas.width = 0;
-        canvas.height = 0;
-
-        setStProgress(100);
-        stMetaEl.innerHTML = `
-          <span class="badge">Asli: ${formatBytes(stSrcFile.size)}</span>
-          <span class="badge ok">Hasil: ${formatBytes(stOutBlob.size)} (${tw}×${th})</span>
-        `;
-        stStatusEl.textContent = `Selesai! Foto Status HD siap diunduh atau dibagikan ke WhatsApp.`;
-        dlStOutBtn.disabled = false;
-        shareStWaBtn.disabled = false;
-      } catch (err) {
-        stStatusEl.textContent = `Gagal mengoptimalkan foto: ${err.message}`;
-      } finally {
-        runStOptBtn.disabled = false;
-      }
-    });
-
-    dlStOutBtn.addEventListener('click', () => {
-      if (!stOutBlob) return;
-      const url = URL.createObjectURL(stOutBlob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = stOutName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-    });
-
-    shareStWaBtn.addEventListener('click', async () => {
-      if (!stOutBlob) return;
-      const file = new File([stOutBlob], stOutName, { type: stOutBlob.type });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: 'Status HD',
-            text: 'Dioptimalkan dengan Viren Converter'
-          });
-        } catch {}
-      } else {
-        alert('Browser ini belum mendukung Share file langsung. Silakan klik "Download Hasil" lalu unggah ke Status WhatsApp dari galeri.');
-      }
-    });
-
-    /* =========================
-       TAB 6: TRANSLATE KOMIK
-    ========================= */
-    const trApiKeyInput = document.getElementById('trApiKey');
-    const trTargetLangSelect = document.getElementById('trTargetLang');
-    const trBgColorSelect = document.getElementById('trBgColor');
-    const trFontSizeInput = document.getElementById('trFontSize');
-    const trFontValEl = document.getElementById('trFontVal');
-    const trManualTextInput = document.getElementById('trManualText');
-    const trStatusEl = document.getElementById('trStatus');
-    const trEmptyEl = document.getElementById('trEmpty');
-    const trCanvas = document.getElementById('trCanvas');
-    const trCtx = trCanvas.getContext('2d');
-    const trUndoBtn = document.getElementById('trUndo');
-    const trClearBtn = document.getElementById('trClear');
-    const trDownloadBtn = document.getElementById('trDownload');
-
-    let trBaseImg = null;
-    let trFileName = 'komik_translated';
-    let trOverlays = [];
-    let isDrawing = false;
-    let startX = 0, startY = 0, curX = 0, curY = 0;
-
-    try {
-      const savedKey = localStorage.getItem('viren_gemini_key');
-      if (savedKey) trApiKeyInput.value = savedKey;
-    } catch {}
-
-    trApiKeyInput.addEventListener('input', () => {
-      const val = trApiKeyInput.value.trim();
-      try { localStorage.setItem('viren_gemini_key', val); } catch {}
-      if (val.startsWith('AIza')) {
-        trStatusEl.innerHTML = '<strong>API Key terbaca!</strong> Silakan pilih gambar lalu tarik kotak pada balon dialog.';
-      } else if (val.length > 0) {
-        trStatusEl.innerHTML = '<strong>Format API Key kurang tepat:</strong> Pastikan diawali <code>AIza...</code> dari aistudio.google.com.';
-      }
-    });
-
-    trFontSizeInput.addEventListener('input', () => {
-      trFontValEl.textContent = `${trFontSizeInput.value}px`;
-    });
-
-    const trFileInput = document.createElement('input');
-    trFileInput.type = 'file';
-    trFileInput.accept = 'image/png,image/jpeg,image/webp';
-    document.getElementById('pickTrImg').addEventListener('click', () => trFileInput.click());
-
-    trFileInput.addEventListener('change', () => {
-      const file = trFileInput.files && trFileInput.files[0];
-      if (!file) return;
-      trFileName = splitExt(file.name).stem;
-      const reader = new FileReader();
-      reader.onload = (e) => {
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    };
+
+    const loadImageFromFile = file =>
+      new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
         const img = new Image();
         img.onload = () => {
-          trBaseImg = img;
-          trCanvas.width = img.width;
-          trCanvas.height = img.height;
-          trOverlays = [];
-          trEmptyEl.style.display = 'none';
-          trCanvas.style.display = 'block';
-          trClearBtn.disabled = false;
-          trDownloadBtn.disabled = false;
-          trUndoBtn.disabled = true;
-          redrawTrCanvas();
-          trStatusEl.innerHTML = `<strong>Siap:</strong> ${file.name} (${img.width}×${img.height}). Klik &amp; tarik kotak pada balon dialog.`;
+          URL.revokeObjectURL(url);
+          resolve(img);
         };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+        img.onerror = err => {
+          URL.revokeObjectURL(url);
+          reject(err);
+        };
+        img.src = url;
+      });
+
+    const convertImageBlob = async (file, format, quality = 0.95) => {
+      const img = await loadImageFromFile(file);
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d');
+      if (format === 'jpg' || format === 'jpeg') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      ctx.drawImage(img, 0, 0);
+      const mime = format === 'png' ? 'image/png' : 'image/jpeg';
+      return new Promise(resolve => canvas.toBlob(resolve, mime, quality));
+    };
+
+    // =====================================================
+    // 1. BATCH RENAME & ZIP HD
+    // =====================================================
+    let zipFiles = [];
+    const zipSummary = document.getElementById('zip-summary');
+    const zipCount = document.getElementById('zip-count');
+    const zipRun = document.getElementById('zip-run');
+
+    setupDropzone('zip-dropzone', 'zip-input', files => {
+      zipFiles = files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      zipCount.textContent = `${zipFiles.length} file dipilih`;
+      zipSummary.classList.add('show');
+      zipRun.disabled = zipFiles.length === 0;
+      setStatus('zip', '');
     });
 
-    function wrapTextLines(ctx, text, maxWidth) {
-      const words = text.split(/\s+/);
-      const lines = [];
-      let line = '';
-      for (let i = 0; i < words.length; i++) {
-        const testLine = line ? `${line} ${words[i]}` : words[i];
-        if (ctx.measureText(testLine).width > maxWidth && line) {
-          lines.push(line);
-          line = words[i];
-        } else {
-          line = testLine;
+    document.getElementById('zip-clear').addEventListener('click', () => {
+      zipFiles = [];
+      document.getElementById('zip-input').value = '';
+      zipSummary.classList.remove('show');
+      zipRun.disabled = true;
+      document.getElementById('zip-progress').classList.remove('show');
+      setStatus('zip', '');
+    });
+
+    zipRun.addEventListener('click', async () => {
+      if (!zipFiles.length) return;
+      zipRun.disabled = true;
+      setStatus('zip', '');
+
+      const prefix = (document.getElementById('zip-prefix').value || 'Viren').trim();
+      const startNum = parseInt(document.getElementById('zip-start').value, 10) || 1;
+      const format = document.getElementById('zip-format').value;
+      const quality = parseInt(document.getElementById('zip-quality').value, 10) / 100;
+      let zipName = (document.getElementById('zip-name').value || 'Viren_Archive_HD.zip').trim();
+      if (!zipName.toLowerCase().endsWith('.zip')) zipName += '.zip';
+
+      const padLen = Math.max(2, String(startNum + zipFiles.length).length);
+      const zip = new JSZip();
+
+      try {
+        for (let i = 0; i < zipFiles.length; i++) {
+          const file = zipFiles[i];
+          const numStr = String(startNum + i).padStart(padLen, '0');
+          const origExt = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : 'bin';
+          const isImg = file.type.startsWith('image/');
+          const date = new Date(file.lastModified || Date.now());
+
+          let outputData = file;
+          let finalExt = origExt;
+
+          if (isImg && (format === 'jpg' || format === 'png')) {
+            outputData = await convertImageBlob(file, format, quality);
+            finalExt = format;
+          }
+
+          const newName = `${prefix}_${numStr}.${finalExt}`;
+          zip.file(newName, outputData, { date });
+
+          setProgress('zip', ((i + 1) / zipFiles.length) * 80, `Menambahkan ${newName}...`);
         }
+
+        setProgress('zip', 90, 'Membuat arsip ZIP...');
+        const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+        downloadBlob(blob, zipName);
+        setProgress('zip', 100, 'Selesai!');
+        setStatus('zip', `Berhasil! ${zipFiles.length} file dikemas ke ${zipName} dengan timestamp asli terjaga.`);
+      } catch (err) {
+        setStatus('zip', 'Terjadi kesalahan: ' + err.message, true);
+      } finally {
+        zipRun.disabled = false;
       }
-      if (line) lines.push(line);
-      return lines;
-    }
+    });
 
-    function redrawTrCanvas(previewRect = null) {
-      if (!trBaseImg) return;
-      trCtx.clearRect(0, 0, trCanvas.width, trCanvas.height);
-      trCtx.drawImage(trBaseImg, 0, 0);
+    // =====================================================
+    // 2. IMAGE TO PDF
+    // =====================================================
+    let i2pFiles = [];
+    const i2pSummary = document.getElementById('i2p-summary');
+    const i2pCount = document.getElementById('i2p-count');
+    const i2pRun = document.getElementById('i2p-run');
 
-      trOverlays.forEach(ov => {
-        trCtx.fillStyle = ov.bg;
-        trCtx.fillRect(ov.x, ov.y, ov.w, ov.h);
+    setupDropzone('i2p-dropzone', 'i2p-input', files => {
+      i2pFiles = files
+        .filter(f => f.type.startsWith('image/'))
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      i2pCount.textContent = `${i2pFiles.length} gambar dipilih`;
+      i2pSummary.classList.add('show');
+      i2pRun.disabled = i2pFiles.length === 0;
+      setStatus('i2p', '');
+    });
 
-        trCtx.fillStyle = ov.bg === '#000000' ? '#ffffff' : '#111111';
-        trCtx.font = `bold ${ov.fontSize}px sans-serif`;
-        trCtx.textAlign = 'center';
-        trCtx.textBaseline = 'middle';
+    document.getElementById('i2p-clear').addEventListener('click', () => {
+      i2pFiles = [];
+      document.getElementById('i2p-input').value = '';
+      i2pSummary.classList.remove('show');
+      i2pRun.disabled = true;
+      document.getElementById('i2p-progress').classList.remove('show');
+      setStatus('i2p', '');
+    });
 
-        const pad = 6;
-        const lines = wrapTextLines(trCtx, ov.text, Math.max(10, ov.w - pad * 2));
-        const lineH = ov.fontSize * 1.2;
-        const totalH = lines.length * lineH;
-        const startYLine = ov.y + ov.h / 2 - totalH / 2 + lineH / 2;
+    i2pRun.addEventListener('click', async () => {
+      if (!i2pFiles.length) return;
+      i2pRun.disabled = true;
+      setStatus('i2p', '');
 
-        lines.forEach((ln, idx) => {
-          trCtx.fillText(ln, ov.x + ov.w / 2, startYLine + idx * lineH);
-        });
-      });
+      const layout = document.getElementById('i2p-layout').value;
+      const qualityMode = document.getElementById('i2p-quality').value;
+      let pdfName = (document.getElementById('i2p-name').value || 'Viren_Document.pdf').trim();
+      if (!pdfName.toLowerCase().endsWith('.pdf')) pdfName += '.pdf';
 
-      if (previewRect) {
-        trCtx.strokeStyle = '#4f8cff';
-        trCtx.lineWidth = Math.max(2, trCanvas.width / 400);
-        trCtx.setLineDash([6, 4]);
-        trCtx.strokeRect(previewRect.x, previewRect.y, previewRect.w, previewRect.h);
-        trCtx.setLineDash([]);
+      const jpegQuality = qualityMode === 'hd' ? 0.94 : 0.72;
+      const { jsPDF } = window.jspdf;
+
+      try {
+        // Load all images metadata first
+        const loaded = [];
+        for (let i = 0; i < i2pFiles.length; i++) {
+          setProgress('i2p', ((i + 1) / i2pFiles.length) * 45, `Memuat gambar ${i + 1}/${i2pFiles.length}...`);
+          const img = await loadImageFromFile(i2pFiles[i]);
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0);
+          const dataUrl = canvas.toDataURL('image/jpeg', jpegQuality);
+          loaded.push({ dataUrl, w: img.naturalWidth, h: img.naturalHeight });
+        }
+
+        let pdf;
+        if (layout === 'webtoon-gapless' || layout === 'webtoon-thin') {
+          const gap = layout === 'webtoon-thin' ? 12 : 0;
+          const targetWidth = Math.max(...loaded.map(x => x.w));
+          const scaledHeights = loaded.map(x => (x.h * targetWidth) / x.w);
+          const totalHeight = scaledHeights.reduce((a, b) => a + b, 0) + gap * (loaded.length - 1);
+
+          pdf = new jsPDF({
+            orientation: totalHeight > targetWidth ? 'p' : 'l',
+            unit: 'px',
+            format: [targetWidth, totalHeight]
+          });
+
+          let y = 0;
+          for (let i = 0; i < loaded.length; i++) {
+            pdf.addImage(loaded[i].dataUrl, 'JPEG', 0, y, targetWidth, scaledHeights[i]);
+            y += scaledHeights[i] + gap;
+            setProgress('i2p', 50 + ((i + 1) / loaded.length) * 45, `Menyusun halaman webtoon...`);
+          }
+        } else if (layout === 'a4') {
+          pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+          const pageW = 210;
+          const pageH = 297;
+          for (let i = 0; i < loaded.length; i++) {
+            if (i > 0) pdf.addPage();
+            const ratio = Math.min(pageW / loaded[i].w, pageH / loaded[i].h);
+            const drawW = loaded[i].w * ratio;
+            const drawH = loaded[i].h * ratio;
+            const x = (pageW - drawW) / 2;
+            const y = (pageH - drawH) / 2;
+            pdf.addImage(loaded[i].dataUrl, 'JPEG', x, y, drawW, drawH);
+            setProgress('i2p', 50 + ((i + 1) / loaded.length) * 45, `Menambahkan halaman ${i + 1}...`);
+          }
+        } else {
+          // Fit to image
+          const first = loaded[0];
+          pdf = new jsPDF({
+            orientation: first.w > first.h ? 'l' : 'p',
+            unit: 'px',
+            format: [first.w, first.h]
+          });
+          for (let i = 0; i < loaded.length; i++) {
+            const item = loaded[i];
+            if (i > 0) pdf.addPage([item.w, item.h], item.w > item.h ? 'l' : 'p');
+            pdf.addImage(item.dataUrl, 'JPEG', 0, 0, item.w, item.h);
+            setProgress('i2p', 50 + ((i + 1) / loaded.length) * 45, `Menambahkan halaman ${i + 1}...`);
+          }
+        }
+
+        pdf.save(pdfName);
+        setProgress('i2p', 100, 'Selesai!');
+        setStatus('i2p', `Berhasil! File ${pdfName} telah dibuat dan diunduh.`);
+      } catch (err) {
+        setStatus('i2p', 'Gagal membuat PDF: ' + err.message, true);
+      } finally {
+        i2pRun.disabled = false;
       }
-    }
+    });
 
-    function getCanvasCoords(e) {
-      const rect = trCanvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      const scaleX = trCanvas.width / rect.width;
-      const scaleY = trCanvas.height / rect.height;
-      return {
-        x: Math.max(0, Math.min(trCanvas.width, (clientX - rect.left) * scaleX)),
-        y: Math.max(0, Math.min(trCanvas.height, (clientY - rect.top) * scaleY))
-      };
-    }
+    // =====================================================
+    // 3. PDF TO IMAGE HD
+    // =====================================================
+    let p2iFile = null;
+    const p2iSummary = document.getElementById('p2i-summary');
+    const p2iCount = document.getElementById('p2i-count');
+    const p2iRun = document.getElementById('p2i-run');
+    const p2iPreview = document.getElementById('p2i-preview');
 
-    async function callGeminiTranslate(base64Img, apiKey, targetLang) {
-      const cleanKey = apiKey.trim();
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(cleanKey)}`;
-      const prompt = `Read the comic speech bubble text in this image and translate it naturally into ${targetLang}. Return ONLY the translated text without quotes, notes, or explanations.`;
-
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: 'image/jpeg', data: base64Img } }
-            ]
-          }]
-        })
-      });
-
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const msg = data?.error?.message || `HTTP ${res.status}`;
-        throw new Error(msg);
-      }
-      return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
-    }
-
-    function onPointerDown(e) {
-      if (!trBaseImg) return;
-      isDrawing = true;
-      const pos = getCanvasCoords(e);
-      startX = pos.x;
-      startY = pos.y;
-      curX = pos.x;
-      curY = pos.y;
-    }
-
-    function onPointerMove(e) {
-      if (!isDrawing) return;
-      e.preventDefault();
-      const pos = getCanvasCoords(e);
-      curX = pos.x;
-      curY = pos.y;
-      redrawTrCanvas({
-        x: Math.min(startX, curX),
-        y: Math.min(startY, curY),
-        w: Math.abs(curX - startX),
-        h: Math.abs(curY - startY)
-      });
-    }
-
-    async function onPointerUp() {
-      if (!isDrawing) return;
-      isDrawing = false;
-      const x = Math.min(startX, curX);
-      const y = Math.min(startY, curY);
-      const w = Math.abs(curX - startX);
-      const h = Math.abs(curY - startY);
-      if (w < 16 || h < 16) {
-        redrawTrCanvas();
+    setupDropzone('p2i-dropzone', 'p2i-input', files => {
+      const f = files[0];
+      if (!f || f.type !== 'application/pdf') {
+        setStatus('p2i', 'Pilih file dengan format PDF.', true);
         return;
       }
+      p2iFile = f;
+      p2iCount.textContent = `${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)`;
+      p2iSummary.classList.add('show');
+      p2iRun.disabled = false;
+      p2iPreview.innerHTML = '';
+      setStatus('p2i', '');
+    });
 
-      const apiKey = trApiKeyInput.value.trim();
-      const bg = trBgColorSelect.value;
-      const fontSize = parseInt(trFontSizeInput.value, 10) || 22;
-      let text = trManualTextInput.value.trim();
+    document.getElementById('p2i-clear').addEventListener('click', () => {
+      p2iFile = null;
+      document.getElementById('p2i-input').value = '';
+      p2iSummary.classList.remove('show');
+      p2iRun.disabled = true;
+      p2iPreview.innerHTML = '';
+      document.getElementById('p2i-progress').classList.remove('show');
+      setStatus('p2i', '');
+    });
 
-      if (apiKey) {
-        trStatusEl.innerHTML = '<strong>Menerjemahkan...</strong> Memanggil Gemini API untuk membaca balon dialog.';
-        try {
-          const cropCanvas = document.createElement('canvas');
-          cropCanvas.width = w;
-          cropCanvas.height = h;
-          cropCanvas.getContext('2d').drawImage(trBaseImg, x, y, w, h, 0, 0, w, h);
-          const b64 = cropCanvas.toDataURL('image/jpeg', 0.92).split(',')[1];
-          const translated = await callGeminiTranslate(b64, apiKey, trTargetLangSelect.value);
-          if (translated) text = translated;
-          trStatusEl.innerHTML = `<strong>Berhasil:</strong> "${text}"`;
-        } catch (err) {
-          trStatusEl.innerHTML = `<strong>Gagal API:</strong> ${err.message}`;
-          redrawTrCanvas();
-          return;
+    p2iRun.addEventListener('click', async () => {
+      if (!p2iFile) return;
+      p2iRun.disabled = true;
+      p2iPreview.innerHTML = '';
+      setStatus('p2i', '');
+
+      const format = document.getElementById('p2i-format').value;
+      const scale = parseFloat(document.getElementById('p2i-scale').value) || 2;
+      const quality = parseInt(document.getElementById('p2i-quality').value, 10) / 100;
+      const ext = format === 'png' ? 'png' : 'jpg';
+      const mime = format === 'png' ? 'image/png' : 'image/jpeg';
+
+      try {
+        const buffer = await p2iFile.arrayBuffer();
+        const pdfDoc = await pdfjsLib.getDocument({ data: buffer }).promise;
+        const zip = new JSZip();
+
+        for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+          const page = await pdfDoc.getPage(pageNum);
+          const viewport = page.getViewport({ scale });
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+
+          await page.render({ canvasContext: ctx, viewport }).promise;
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, mime, quality));
+          const pad = String(pageNum).padStart(String(pdfDoc.numPages).length, '0');
+          const fileName = `page_${pad}.${ext}`;
+          zip.file(fileName, blob);
+
+          // Preview card
+          const card = document.createElement('div');
+          card.className = 'preview-card';
+          const img = document.createElement('img');
+          img.src = URL.createObjectURL(blob);
+          const lbl = document.createElement('span');
+          lbl.textContent = `Halaman ${pageNum}`;
+          card.appendChild(img);
+          card.appendChild(lbl);
+          p2iPreview.appendChild(card);
+
+          setProgress('p2i', (pageNum / pdfDoc.numPages) * 90, `Merender halaman ${pageNum}/${pdfDoc.numPages}...`);
         }
-      } else if (!text) {
-        text = prompt('Masukkan teks terjemahan untuk balon ini:') || '';
-        if (!text.trim()) {
-          redrawTrCanvas();
-          return;
-        }
+
+        const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+        const baseName = p2iFile.name.replace(/\.pdf$/i, '');
+        downloadBlob(zipBlob, `${baseName}_images_${scale}x.zip`);
+        setProgress('p2i', 100, 'Selesai!');
+        setStatus('p2i', `Berhasil! ${pdfDoc.numPages} halaman dikonversi dan diunduh dalam ZIP.`);
+      } catch (err) {
+        setStatus('p2i', 'Gagal memproses PDF: ' + err.message, true);
+      } finally {
+        p2iRun.disabled = false;
       }
-
-      trOverlays.push({ x, y, w, h, bg, fontSize, text });
-      trUndoBtn.disabled = false;
-      redrawTrCanvas();
-    }
-
-    trCanvas.addEventListener('mousedown', onPointerDown);
-    trCanvas.addEventListener('mousemove', onPointerMove);
-    window.addEventListener('mouseup', onPointerUp);
-    trCanvas.addEventListener('touchstart', onPointerDown, { passive: false });
-    trCanvas.addEventListener('touchmove', onPointerMove, { passive: false });
-    window.addEventListener('touchend', onPointerUp);
-
-    trUndoBtn.addEventListener('click', () => {
-      if (!trOverlays.length) return;
-      trOverlays.pop();
-      trUndoBtn.disabled = trOverlays.length === 0;
-      redrawTrCanvas();
     });
 
-    trClearBtn.addEventListener('click', () => {
-      trOverlays = [];
-      trUndoBtn.disabled = true;
-      redrawTrCanvas();
-      trStatusEl.innerHTML = 'Semua kotak terjemahan direset.';
+    // =====================================================
+    // 4. PURE STATUS VIDEO (MediaRecorder with Audio)
+    // =====================================================
+    let vidFile = null;
+    const vidPlayer = document.getElementById('vid-player');
+    const vidPreviewWrap = document.getElementById('vid-preview-wrap');
+    const vidSummary = document.getElementById('vid-summary');
+    const vidInfo = document.getElementById('vid-info');
+    const vidRun = document.getElementById('vid-run');
+
+    setupDropzone('vid-dropzone', 'vid-input', files => {
+      const f = files[0];
+      if (!f || !f.type.startsWith('video/')) {
+        setStatus('vid', 'Pilih file video yang valid.', true);
+        return;
+      }
+      vidFile = f;
+      vidInfo.textContent = `${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)`;
+      vidSummary.classList.add('show');
+      vidPlayer.src = URL.createObjectURL(f);
+      vidPreviewWrap.classList.add('show');
+      vidRun.disabled = false;
+      setStatus('vid', '');
     });
 
-    trDownloadBtn.addEventListener('click', () => {
-      if (!trBaseImg) return;
-      redrawTrCanvas();
-      trCanvas.toBlob((blob) => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${trFileName}_ID.png`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-      }, 'image/png');
+    document.getElementById('vid-clear').addEventListener('click', () => {
+      vidFile = null;
+      document.getElementById('vid-input').value = '';
+      vidPlayer.pause();
+      vidPlayer.src = '';
+      vidPreviewWrap.classList.remove('show');
+      vidSummary.classList.remove('show');
+      vidRun.disabled = true;
+      document.getElementById('vid-progress').classList.remove('show');
+      setStatus('vid', '');
+    });
+
+    vidRun.addEventListener('click', async () => {
+      if (!vidFile) return;
+      vidRun.disabled = true;
+      setStatus('vid', '');
+
+      try {
+        const resChoice = document.getElementById('vid-res').value;
+        const bitrate = parseInt(document.getElementById('vid-bitrate').value, 10) || 8000000;
+        const fps = parseInt(document.getElementById('vid-fps').value, 10) || 30;
+
+        await new Promise(resolve => {
+          if (vidPlayer.readyState >= 1) resolve();
+          else vidPlayer.onloadedmetadata = resolve;
+        });
+
+        let targetW = vidPlayer.videoWidth;
+        let targetH = vidPlayer.videoHeight;
+        if (resChoice !== 'original') {
+          const maxSide = parseInt(resChoice, 10);
+          if (targetW > targetH && targetW > maxSide) {
+            targetH = Math.round((targetH * maxSide) / targetW);
+            targetW = maxSide;
+          } else if (targetH >= targetW && targetH > maxSide) {
+            targetW = Math.round((targetW * maxSide) / targetH);
+            targetH = maxSide;
+          }
+        }
+        // Pastikan dimensi genap
+        targetW = targetW % 2 === 0 ? targetW : targetW - 1;
+        targetH = targetH % 2 === 0 ? targetH : targetH - 1;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext('2d');
+
+        const canvasStream = canvas.captureStream(fps);
+
+        // Ambil audio dari elemen video agar suara tidak hilang
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaElementSource(vidPlayer);
+        const dest = audioCtx.createMediaStreamDestination();
+        source.connect(dest);
+        source.connect(audioCtx.destination);
+
+        dest.stream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
+
+        const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+          ? 'video/webm;codecs=vp9,opus'
+          : 'video/webm';
+
+        const recorder = new MediaRecorder(canvasStream, {
+          mimeType,
+          videoBitsPerSecond: bitrate
+        });
+
+        const chunks = [];
+        recorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        const renderFrame = () => {
+          if (!vidPlayer.paused && !vidPlayer.ended) {
+            ctx.drawImage(vidPlayer, 0, 0, targetW, targetH);
+            const pct = vidPlayer.duration ? (vidPlayer.currentTime / vidPlayer.duration) * 100 : 0;
+            setProgress('vid', pct, `Merekam HD... (${vidPlayer.currentTime.toFixed(1)}s / ${vidPlayer.duration.toFixed(1)}s)`);
+            requestAnimationFrame(renderFrame);
+          }
+        };
+
+        vidPlayer.currentTime = 0;
+        vidPlayer.muted = false;
+        recorder.start(200);
+        await vidPlayer.play();
+        renderFrame();
+
+        vidPlayer.onended = () => {
+          recorder.stop();
+          audioCtx.close();
+        };
+
+        recorder.onstop = () => {
+          const outBlob = new Blob(chunks, { type: 'video/webm' });
+          const baseName = vidFile.name.replace(/\.[^.]+$/, '');
+          downloadBlob(outBlob, `${baseName}_PureStatus_HD.webm`);
+          setProgress('vid', 100, 'Selesai!');
+          setStatus('vid', `Berhasil! Video HD dengan audio (${targetW}x${targetH}) siap digunakan.`);
+          vidRun.disabled = false;
+        };
+      } catch (err) {
+        setStatus('vid', 'Gagal memproses video: ' + err.message, true);
+        vidRun.disabled = false;
+      }
     });
   </script>
 </body>
